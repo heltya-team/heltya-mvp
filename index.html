@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HELTYA — Kişisel Sağlık ve Yaşam Simülatörü</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+      main { display: block !important; max-width: 100% !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Üst Başlık & AI Güvenlik ve Yetki Sınırları -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shadow-sm">H</div>
+        <div>
+          <h1 class="text-lg font-bold text-slate-900 leading-tight">
+            HELTYA <span class="text-emerald-600 font-medium text-sm">| Kişisel Sağlık ve Yaşam Simülatörü</span>
+          </h1>
+          <p class="text-xs text-slate-500">SKA 3 – Sağlık ve Kaliteli Yaşam · Tahmini / Simülasyon Verisi</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-medium">
+        <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+          ● Bağımsız: Analiz & Rapor
+        </span>
+        <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+          ● Onaylı: Uzman Yönlendirmesi
+        </span>
+        <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+          ✕ Yasak: Tıbbi Teşhis / Reçete
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- SOL PANEL: Ölçüm, Enerji & Davranış Kayıtları -->
+    <section class="lg:col-span-4 space-y-4 no-print">
+
+      <!-- Hazır Demo Senaryoları -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+        <p class="text-xs font-semibold text-slate-700 mb-2">Hızlı Demo Senaryosu Seç (Jüri İçin)</p>
+        <div class="grid grid-cols-3 gap-2 text-[11px]">
+          <button onclick="senaryoYukle('yuksek')" class="py-2 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold transition">
+            Yüksek Risk
+          </button>
+          <button onclick="senaryoYukle('dongu')" class="py-2 px-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-semibold transition">
+            Kısıtlama Döngü
+          </button>
+          <button onclick="senaryoYukle('dengeli')" class="py-2 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold transition">
+            Dengeli Rutin
+          </button>
+        </div>
+      </div>
+
+      <!-- Huawei Tartı Simülasyonu & Enerji -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-semibold text-slate-900 text-sm">Fiziksel Ölçüm (Simülasyon)</h2>
+          <span class="text-[10px] bg-sky-50 text-sky-700 border border-sky-200 px-2 py-0.5 rounded-full font-medium">Yetişkin Referansı</span>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="kilo" class="text-slate-600">Kilo (kg)</label>
+              <span id="kiloVal" class="font-semibold text-slate-900">68 kg</span>
+            </div>
+            <input id="kilo" type="range" min="40" max="140" value="68" class="w-full accent-emerald-600" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="boy" class="text-slate-600">Boy (cm)</label>
+              <span id="boyVal" class="font-semibold text-slate-900">172 cm</span>
+            </div>
+            <input id="boy" type="range" min="140" max="210" value="172" class="w-full accent-emerald-600" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+              <p class="text-[11px] text-slate-500">BMI (Tahmini)</p>
+              <p id="bmiVal" class="text-lg font-bold text-emerald-700">23.0</p>
+              <p id="bmiDurum" class="text-[10px] text-emerald-600 font-medium">Normal Aralık</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+              <p class="text-[11px] text-slate-500">Yağ % / Kas kg</p>
+              <p class="text-xs font-semibold text-slate-800"><span id="yagVal">21</span>% / <span id="kasVal">49</span> kg</p>
+              <div class="flex gap-1 mt-1.5">
+                <input id="yag" type="range" min="8" max="45" value="21" class="w-1/2 accent-sky-600" title="Yağ Oranı (%)" />
+                <input id="kas" type="range" min="25" max="80" value="49" class="w-1/2 accent-sky-600" title="Kas Kütlesi (kg)" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- Enerji Dengesi -->
+        <div class="space-y-3">
+          <h3 class="font-semibold text-slate-900 text-xs">Günlük Enerji Dengesi (Tahmini)</h3>
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="alinan" class="text-slate-600">Alınan Kalori</label>
+              <span id="alinanVal" class="font-semibold text-slate-900">2.450 kcal</span>
+            </div>
+            <input id="alinan" type="range" min="900" max="4000" step="50" value="2450" class="w-full accent-emerald-600" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="harcama" class="text-slate-600">Tahmini Harcama</label>
+              <span id="harcamaVal" class="font-semibold text-slate-900">1.950 kcal</span>
+            </div>
+            <input id="harcama" type="range" min="1200" max="3500" step="50" value="1950" class="w-full accent-sky-600" />
+          </div>
+
+          <!-- Simüle Fotoğraf / Öğün Ekleme -->
+          <div class="flex gap-2 pt-1">
+            <label class="flex-1 text-center text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 px-2 rounded-xl cursor-pointer transition font-medium">
+              Fotoğraf Yükle
+              <input id="fotoInput" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button id="ornekYemekBtn" type="button" class="flex-1 text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 py-2 px-2 rounded-xl font-medium transition">
+              + Örnek Öğün (+380)
+            </button>
+          </div>
+          <p id="fotoDurum" class="text-[10px] text-slate-500"></p>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- Davranışsal Beyan Kayıtları (4 Örüntü İçin) -->
+        <div class="space-y-3">
+          <h3 class="font-semibold text-slate-900 text-xs">Davranışsal Kayıtlar (Kullanıcı Beyanı)</h3>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="stres" class="text-slate-600">Stres Düzeyi (1–10)</label>
+              <span id="stresVal" class="font-semibold text-rose-600">8 / 10</span>
+            </div>
+            <input id="stres" type="range" min="1" max="10" value="8" class="w-full accent-rose-500" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="uyku" class="text-slate-600">Uyku Süresi (saat)</label>
+              <span id="uykuVal" class="font-semibold text-slate-900">5.5 saat</span>
+            </div>
+            <input id="uyku" type="range" min="3" max="11" step="0.5" value="5.5" class="w-full accent-indigo-500" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <label for="acliksiz" class="text-slate-600">Açlık Olmadan Yeme (Son 7 gün)</label>
+              <span id="acliksizVal" class="font-semibold text-amber-700">3 kez</span>
+            </div>
+            <input id="acliksiz" type="range" min="0" max="10" value="3" class="w-full accent-amber-500" />
+          </div>
+
+          <div class="space-y-1.5 pt-1 text-xs text-slate-700">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="sucluluk" type="checkbox" checked class="accent-rose-600 w-4 h-4 rounded" />
+              Yemek sonrası suçluluk / aşırı kısıtlama döngüsü
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="tartiKaygi" type="checkbox" class="accent-rose-600 w-4 h-4 rounded" />
+              Aynı gün sık tartılma ve tartı kaygısı
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="geceYeme" type="checkbox" checked class="accent-rose-600 w-4 h-4 rounded" />
+              Geç saatte (23:00–03:00) tekrarlayan öğün
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SAĞ / ANA PANEL -->
+    <section class="lg:col-span-8 space-y-5">
+
+      <!-- Sadece PDF / Yazdırma Başlığı -->
+      <div class="hidden print:block mb-4 border-b border-slate-300 pb-3">
+        <h2 class="text-xl font-bold text-slate-900">HELTYA — Ön Değerlendirme & Gözlem Özeti (Tanı Değildir)</h2>
+        <p class="text-xs text-slate-600 mt-0.5">
+          Bu çıktı tıbbi teşhis veya reçete değildir. Diyetisyen, psikolog veya aile hekimi (Sağlıklı Hayat Merkezi) görüşmesi öncesi kullanıcı tarafından paylaşılabilen tahmini özet veridir.
+        </p>
+      </div>
+
+      <!-- KPI Kartları -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm print-card">
+          <p class="text-xs text-slate-500">Enerji Dengesi</p>
+          <p id="netKaloriVal" class="text-xl font-bold text-rose-600 mt-1">+500 kcal</p>
+          <p id="netKaloriEtiket" class="text-[11px] text-slate-500">Alınan − Harcama</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm print-card">
+          <p class="text-xs text-slate-500">Davranış Risk Skoru</p>
+          <p id="riskSkorVal" class="text-xl font-bold text-amber-600 mt-1">82 / 100</p>
+          <p id="riskSeviye" class="text-[11px] text-slate-500">Yüksek Örüntü</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm print-card">
+          <p class="text-xs text-slate-500">BMI (Yetişkin Ref.)</p>
+          <p id="kpiBmi" class="text-xl font-bold text-emerald-700 mt-1">23.0</p>
+          <p id="kpiBmiEtiket" class="text-[11px] text-emerald-600">Normal Aralık</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm print-card">
+          <p class="text-xs text-slate-500">Uyku / Stres</p>
+          <p class="text-xl font-bold text-slate-800 mt-1"><span id="kpiUyku">5.5</span>s / <span id="kpiStres">8</span></p>
+          <p class="text-[11px] text-slate-500">Kullanıcı beyanı</p>
+        </div>
+      </div>
+
+      <!-- 4 Davranışsal Örüntü Uyarı Kartı -->
+      <div id="uyariKart" class="rounded-2xl border border-rose-200 bg-rose-50 p-4 print-card">
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center font-bold shrink-0">!</div>
+          <div class="w-full">
+            <h3 id="uyariBaslik" class="text-sm font-bold text-rose-900">Tekrarlayan Davranış Örüntüleri Tespit Edildi (Tanı Değildir)</h3>
+            <div id="oruntuRozetler" class="flex flex-wrap gap-1.5 mt-2"></div>
+            <p id="uyariMetin" class="text-xs text-rose-800 mt-2 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grafik & Egzersiz Kartı -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 print-card">
+          <h3 class="text-sm font-semibold text-slate-800 mb-3">Enerji Dengesi & Risk Görünümü</h3>
+          <div class="h-52">
+            <canvas id="healthChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between no-print">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-semibold text-slate-800">Günlük Egzersiz & Destek</h3>
+              <span class="text-[11px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-medium">Baskısız Hedef</span>
+            </div>
+            <p id="egzersizOneri" class="text-sm text-slate-800 font-medium">20 dk Hafif Tempolu Yürüyüş & Esneme</p>
+            <p class="text-xs text-slate-500 mt-1">Amaç kalori yakma baskısı değil; stresi azaltmak ve sürdürülebilir hareket alışkanlığı kazanmaktır.</p>
+            <a href="https://www.nike.com/ntc-app" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-1.5 mt-3 text-xs font-semibold text-sky-700 hover:text-sky-800 bg-sky-50 border border-sky-200 px-3 py-1.5 rounded-lg">
+              Nike Training Club Antrenmanını Aç ↗
+            </a>
+          </div>
+
+          <div class="mt-4 space-y-2">
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="gorevDurum('yaptim')" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Yaptım</button>
+              <button onclick="gorevDurum('ertele')" class="py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-semibold transition">Ertele</button>
+              <button onclick="gorevDurum('yapmadim')" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Yapmadım</button>
+            </div>
+            <div id="motiveMesaj" class="hidden text-xs rounded-xl px-3 py-2 font-medium"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Rollü AI Ajan Paneli (Offline Fallback Destekli) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 print-card">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">3 Rollü Analiz & Uzman Yönlendirme Paneli</h3>
+            <p class="text-xs text-slate-500">Kural Tabanlı Güvenlik Katmanı Aktif · Teşhis konulmaz, uzman görüşü önerilir.</p>
+          </div>
+          <div class="flex gap-2 no-print">
+            <button onclick="analizEt()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
+              Senaryoyu Analiz Et
+            </button>
+            <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition">
+              PDF Rapor İndir (Yazdır)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="rounded-xl bg-sky-50 border border-sky-200 p-3.5">
+            <h4 class="text-xs font-bold text-sky-900 mb-1.5">1. Veri & Örüntü Analisti</h4>
+            <p id="ajan1" class="text-xs text-slate-700 leading-relaxed"></p>
+          </div>
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5">
+            <h4 class="text-xs font-bold text-emerald-900 mb-1.5">2. Yaşam Tarzı & Egzersiz Koçu</h4>
+            <p id="ajan2" class="text-xs text-slate-700 leading-relaxed"></p>
+          </div>
+          <div class="rounded-xl bg-amber-50 border border-amber-200 p-3.5">
+            <h4 class="text-xs font-bold text-amber-900 mb-1.5">3. Uzman Yönlendirme Asistanı</h4>
+            <p id="ajan3" class="text-xs text-slate-700 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- KVKK & Şeffaflık Notu -->
+      <div class="text-[11px] text-slate-500 bg-white border border-slate-200 rounded-xl p-3 print-card">
+        <strong>Veri Gizliliği & Sorumluluk Notu:</strong> Bu prototipte gösterilen tüm ölçümler simülasyon/tahmin amaçlıdır. Gerçek kullanımda sağlık verileri KVKK kapsamında özel nitelikli kişisel veri olduğundan açık rıza ile işlenir ve PDF raporu yalnızca <strong>kullanıcının kendi kontrolünde</strong> uzmanıyla paylaşılır. Komisyonlu uzman sıralaması yapılmaz.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const ids = ['kilo', 'boy', 'yag', 'kas', 'alinan', 'harcama', 'stres', 'uyku', 'acliksiz', 'sucluluk', 'tartiKaygi', 'geceYeme'];
+    ids.forEach(id => {
+      document.getElementById(id).addEventListener('input', hesapla);
+      document.getElementById(id).addEventListener('change', hesapla);
+    });
+
+    document.getElementById('ornekYemekBtn').addEventListener('click', () => {
+      const el = document.getElementById('alinan');
+      el.value = Math.min(4000, Number(el.value) + 380);
+      document.getElementById('fotoDurum').textContent = 'Örnek öğün eklendi (+380 kcal · tahmini, düzenlenebilir).';
+      hesapla();
+    });
+
+    document.getElementById('fotoInput').addEventListener('change', (e) => {
+      if (e.target.files.length > 0) {
+        const el = document.getElementById('alinan');
+        el.value = Math.min(4000, Number(el.value) + 420);
+        document.getElementById('fotoDurum').textContent = `"${e.target.files[0].name}" yüklendi (~420 kcal tahmini eklendi).`;
+        hesapla();
+      }
+    });
+
+    // Chart.js Kurulumu
+    const ctx = document.getElementById('healthChart').getContext('2d');
+    const healthChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['Alınan (kcal)', 'Harcama (kcal)', 'Risk Skoru (×25)'],
+        datasets: [{
+          data: [2450, 1950, 2050],
+          backgroundColor: ['#10b981', '#0ea5e9', '#f43f5e'],
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+
+    let sonDurum = {};
+
+    function senaryoYukle(tip) {
+      if (tip === 'yuksek') {
+        document.getElementById('kilo').value = 68;
+        document.getElementById('boy').value = 172;
+        document.getElementById('yag').value = 21;
+        document.getElementById('kas').value = 49;
+        document.getElementById('alinan').value = 2450;
+        document.getElementById('harcama').value = 1950;
+        document.getElementById('stres').value = 8;
+        document.getElementById('uyku').value = 5.5;
+        document.getElementById('acliksiz').value = 3;
+        document.getElementById('sucluluk').checked = true;
+        document.getElementById('tartiKaygi').checked = false;
+        document.getElementById('geceYeme').checked = true;
+      } else if (tip === 'dongu') {
+        document.getElementById('kilo').value = 62;
+        document.getElementById('boy').value = 168;
+        document.getElementById('yag').value = 22;
+        document.getElementById('kas').value = 44;
+        document.getElementById('alinan').value = 1250;
+        document.getElementById('harcama').value = 1900;
+        document.getElementById('stres').value = 7;
+        document.getElementById('uyku').value = 6.5;
+        document.getElementById('acliksiz').value = 1;
+        document.getElementById('sucluluk').checked = true;
+        document.getElementById('tartiKaygi').checked = true;
+        document.getElementById('geceYeme').checked = false;
+      } else {
+        document.getElementById('kilo').value = 70;
+        document.getElementById('boy').value = 175;
+        document.getElementById('yag').value = 19;
+        document.getElementById('kas').value = 53;
+        document.getElementById('alinan').value = 2050;
+        document.getElementById('harcama').value = 2050;
+        document.getElementById('stres').value = 3;
+        document.getElementById('uyku').value = 7.5;
+        document.getElementById('acliksiz').value = 0;
+        document.getElementById('sucluluk').checked = false;
+        document.getElementById('tartiKaygi').checked = false;
+        document.getElementById('geceYeme').checked = false;
+      }
+      hesapla();
+      analizEt();
+    }
+
+    function hesapla() {
+      const kilo = Number(document.getElementById('kilo').value);
+      const boy = Number(document.getElementById('boy').value);
+      const yag = Number(document.getElementById('yag').value);
+      const kas = Number(document.getElementById('kas').value);
+      const alinan = Number(document.getElementById('alinan').value);
+      const harcama = Number(document.getElementById('harcama').value);
+      const stres = Number(document.getElementById('stres').value);
+      const uyku = Number(document.getElementById('uyku').value);
+      const acliksiz = Number(document.getElementById('acliksiz').value);
+      const sucluluk = document.getElementById('sucluluk').checked;
+      const tartiKaygi = document.getElementById('tartiKaygi').checked;
+      const geceYeme = document.getElementById('geceYeme').checked;
+
+      const bmi = kilo / ((boy / 100) ** 2);
+      const net = alinan - harcama;
+      const bmiNormal = bmi >= 18.5 && bmi <= 24.9;
+      const bmiMetin = bmi < 18.5 ? 'Düşük' : bmiNormal ? 'Normal Aralık' : bmi < 30 ? 'Fazla Kilolu' : 'Yüksek';
+
+      // 4 Davranışsal Örüntü Tespiti
+      const oruntuler = [];
+      if (stres >= 7 && acliksiz >= 2) oruntuler.push('Duygusal / Stres Kaynaklı Yeme');
+      if (sucluluk || net <= -600) oruntuler.push('Kısıtlama & Telafi Döngüsü');
+      if (tartiKaygi) oruntuler.push('Beden Algısı & Tartı Kaygısı');
+      if (uyku < 6 && geceYeme) oruntuler.push('Gece Yeme & Düzensiz Uyku');
+
+      // Risk Skoru (0-100)
+      let risk = 10 + stres * 4 + acliksiz * 5;
+      if (uyku < 6) risk += 12;
+      if (sucluluk) risk += 12;
+      if (tartiKaygi) risk += 10;
+      if (geceYeme) risk += 8;
+      if (Math.abs(net) > 500) risk += 8;
+      risk = Math.max(5, Math.min(100, risk));
+
+      // DOM Güncellemeleri
+      document.getElementById('kiloVal').textContent = `${kilo} kg`;
+      document.getElementById('boyVal').textContent = `${boy} cm`;
+      document.getElementById('yagVal').textContent = yag;
+      document.getElementById('kasVal').textContent = kas;
+      document.getElementById('alinanVal').textContent = `${alinan.toLocaleString('tr-TR')} kcal`;
+      document.getElementById('harcamaVal').textContent = `${harcama.toLocaleString('tr-TR')} kcal`;
+      document.getElementById('stresVal').textContent = `${stres} / 10`;
+      document.getElementById('uykuVal').textContent = `${uyku} saat`;
+      document.getElementById('acliksizVal').textContent = `${acliksiz} kez`;
+
+      document.getElementById('bmiVal').textContent = bmi.toFixed(1);
+      document.getElementById('bmiDurum').textContent = bmiMetin;
+      document.getElementById('kpiBmi').textContent = bmi.toFixed(1);
+      document.getElementById('kpiBmiEtiket').textContent = bmiMetin;
+
+      const netEl = document.getElementById('netKaloriVal');
+      netEl.textContent = `${net > 0 ? '+' : ''}${net} kcal`;
+      netEl.className = `text-xl font-bold mt-1 ${Math.abs(net) > 450 ? 'text-rose-600' : 'text-emerald-600'}`;
+      document.getElementById('netKaloriEtiket').textContent = net > 0 ? 'Fazla (tahmini)' : net < 0 ? 'Açık (tahmini)' : 'Dengede';
+
+      document.getElementById('riskSkorVal').textContent = `${risk} / 100`;
+      document.getElementById('riskSeviye').textContent = risk >= 65 ? 'Yüksek Örüntü' : risk >= 40 ? 'Orta Örüntü' : 'Düşük Risk';
+      document.getElementById('kpiUyku').textContent = uyku;
+      document.getElementById('kpiStres').textContent = stres;
+
+      // Uyarı Kartı
+      const uyariKart = document.getElementById('uyariKart');
+      const rozetAlani = document.getElementById('oruntuRozetler');
+      rozetAlani.innerHTML = '';
+
+      if (oruntuler.length > 0) {
+        uyariKart.className = 'rounded-2xl border border-rose-200 bg-rose-50 p-4 print-card';
+        document.getElementById('uyariBaslik').textContent = `${oruntuler.length} Davranışsal Risk Örüntüsü Gözlemlendi (Tanı Değildir)`;
+        oruntuler.forEach(o => {
+          const span = document.createElement('span');
+          span.className = 'px-2.5 py-0.5 rounded-full bg-white text-rose-700 border border-rose-200 text-[11px] font-semibold';
+          span.textContent = o;
+          rozetAlani.appendChild(span);
+        });
+        document.getElementById('uyariMetin').textContent =
+          `Fiziksel ölçümün (${bmi.toFixed(1)} — ${bmiMetin}) tek başına yeterli değildir. Beyan ettiğin kayıtlar bu örüntülere işaret ediyor; istersen gözlem raporunu bir diyetisyen, psikolog veya aile hekimiyle paylaşabilirsin.`;
+      } else {
+        uyariKart.className = 'rounded-2xl border border-emerald-200 bg-emerald-50 p-4 print-card';
+        document.getElementById('uyariBaslik').textContent = 'Belirgin Risk Örüntüsü Gözlemlenmedi';
+        document.getElementById('uyariMetin').textContent =
+          'Stres, uyku ve beslenme beyanların dengeli görünüyor. Mevcut rutinini koruyarak düzenli takibe devam edebilirsin.';
+      }
+
+      document.getElementById('egzersizOneri').textContent =
+        sucluluk || net <= -600
+          ? '15 dk Rahatlatıcı Nefes & Esneme (Kısıtlama/telafi baskısı olmadan)'
+          : net > 300
+            ? '20–30 dk Hafif Tempolu Yürüyüş & Mobilite'
+            : '15 dk Günlük Esneme & Kısa Yürüyüş';
+
+      healthChart.data.datasets[0].data = [alinan, harcama, risk * 25];
+      healthChart.update();
+
+      sonDurum = { bmi: bmi.toFixed(1), bmiMetin, yag, kas, alinan, harcama, net, stres, uyku, acliksiz, sucluluk, tartiKaygi, geceYeme, risk, oruntuler };
+    }
+
+    function analizEt() {
+      const d = sonDurum;
+      document.getElementById('ajan1').textContent =
+        `BMI ${d.bmi} (${d.bmiMetin}, tahmini), yağ %${d.yag}. Günlük enerji dengesi ${d.net > 0 ? '+' : ''}${d.net} kcal, stres ${d.stres}/10, uyku ${d.uyku} saat. Açlık olmadan yeme tekrarı ${d.acliksiz} kez bildirildi. Risk skoru: ${d.risk}/100.`;
+
+      document.getElementById('ajan2').textContent =
+        d.sucluluk || d.net <= -600
+          ? `Kısıtlama veya suçluluk bildirimi nedeniyle kilo verme/kalori açığı önerilmiyor. Bunun yerine baskısız 15 dakikalık esneme, nefes çalışması ve düzenli öğün rutini destekleniyor.`
+          : d.stres >= 7
+            ? `Yüksek stres (${d.stres}/10) ve ${d.uyku} saat uyku gözlemlendi. Yoğun antrenman yerine 20 dk hafif yürüyüş ve uyku hijyeni dengeyi korumanı kolaylaştırabilir.`
+            : `Enerji ve davranış dengen olumlu görünüyor. Mevcut alışkanlığını korumak için haftalık hafif hareket rutinine devam edebilirsin.`;
+
+      document.getElementById('ajan3').textContent =
+        d.oruntuler.length > 0
+          ? `Tespit edilen örüntüler: ${d.oruntuler.join(', ')} (tıbbi tanı değildir). Bu özeti kontrolün dahilinde bir diyetisyen, psikolog veya aile hekimi (Sağlıklı Hayat Merkezi) ile değerlendirmen önerilir.`
+          : `Acil bir risk örüntüsü gözlemlenmedi. Düzenli gözlem sürdürülerek ihtiyaç duyulduğunda aile hekimi veya diyetisyenden görüş alınabilir.`;
+    }
+
+    function gorevDurum(tip) {
+      const box = document.getElementById('motiveMesaj');
+      box.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-700', 'bg-amber-50', 'text-amber-700', 'bg-slate-100', 'text-slate-700');
+      if (tip === 'yaptim') {
+        box.classList.add('bg-emerald-50', 'text-emerald-700');
+        box.textContent = 'Harikasın, devam edebilirsin! Küçük ve sürdürülebilir adımlar en iyi sonucu verir.';
+      } else if (tip === 'ertele') {
+        box.classList.add('bg-amber-50', 'text-amber-700');
+        box.textContent = 'Sorun değil, kendini hazır hissettiğinde 10 dakikalık kısa bir yürüyüşle de başlayabilirsin.';
+      } else {
+        box.classList.add('bg-slate-100', 'text-slate-700');
+        box.textContent = 'Bugün olmadıysa kendini suçlama. Yarın yeniden deneyebilirsin!';
+      }
+    }
+
+    // Başlangıç
+    hesapla();
+    analizEt();
+  </script>
+</body>
+</html>
