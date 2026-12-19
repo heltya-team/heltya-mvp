@@ -1,0 +1,152 @@
+{
+  "proje": "HELTYA – Kişisel Sağlık ve Yaşam Simülatörü",
+  "surum": "1.0.0",
+  "veri_seffafligi_notu": "Tahmini / Simülasyon verisidir · Yetişkin referansı (BMI 18.5–24.9). Tıbbi tanı yerine geçmez.",
+  "ornek_profiller": [
+    {
+      "id": "profil_a",
+      "etiket": "Yüksek Risk · Normal BMI + Yüksek Stres ve Duygusal Yeme",
+      "kullanici": {
+        "kilo_kg": 68,
+        "boy_cm": 172,
+        "bmi": 23.0,
+        "yag_yuzde": 21,
+        "kas_kg": 49,
+        "veri_kaynagi": "manuel_simulasyon"
+      },
+      "enerji": {
+        "alinan_kcal": 2450,
+        "tahmini_harcama_kcal": 1950,
+        "enerji_dengesi_kcal": 500
+      },
+      "davranis_kayitlari": {
+        "stres_duzeyi": 8,
+        "uyku_saati": 5.5,
+        "aclik_olmadan_yeme_tekrari": 3,
+        "yemek_sonrasi_sucluluk": true,
+        "haftalik_tartilma": 4,
+        "gece_ogunu_sikligi": 3
+      },
+      "hesaplanan_risk_skoru": 85,
+      "risk_seviyesi": "Yüksek",
+      "ai_guvenlik_katmani": {
+        "teshis_engeli": true,
+        "yetki_siniri": "onayli_yonlendirme"
+      }
+    },
+    {
+      "id": "profil_b",
+      "etiket": "Orta Risk · Aşırı Kısıtlama – Suçluluk – Tartı Kaygısı Döngüsü",
+      "kullanici": {
+        "kilo_kg": 64,
+        "boy_cm": 168,
+        "bmi": 22.7,
+        "yag_yuzde": 24,
+        "kas_kg": 45,
+        "veri_kaynagi": "manuel_simulasyon"
+      },
+      "enerji": {
+        "alinan_kcal": 1250,
+        "tahmini_harcama_kcal": 1900,
+        "enerji_dengesi_kcal": -650
+      },
+      "davranis_kayitlari": {
+        "stres_duzeyi": 7,
+        "uyku_saati": 6.5,
+        "aclik_olmadan_yeme_tekrari": 1,
+        "yemek_sonrasi_sucluluk": true,
+        "haftalik_tartilma": 14,
+        "gece_ogunu_sikligi": 1
+      },
+      "hesaplanan_risk_skoru": 60,
+      "risk_seviyesi": "Orta",
+      "ai_guvenlik_katmani": {
+        "teshis_engeli": true,
+        "yetki_siniri": "onayli_yonlendirme"
+      }
+    },
+    {
+      "id": "profil_c",
+      "etiket": "Düşük Risk · Dengeli Günlük Rutin",
+      "kullanici": {
+        "kilo_kg": 70,
+        "boy_cm": 176,
+        "bmi": 22.6,
+        "yag_yuzde": 18,
+        "kas_kg": 54,
+        "veri_kaynagi": "manuel_simulasyon"
+      },
+      "enerji": {
+        "alinan_kcal": 2050,
+        "tahmini_harcama_kcal": 2000,
+        "enerji_dengesi_kcal": 50
+      },
+      "davranis_kayitlari": {
+        "stres_duzeyi": 3,
+        "uyku_saati": 7.5,
+        "aclik_olmadan_yeme_tekrari": 0,
+        "yemek_sonrasi_sucluluk": false,
+        "haftalik_tartilma": 1,
+        "gece_ogunu_sikligi": 0
+      },
+      "hesaplanan_risk_skoru": 0,
+      "risk_seviyesi": "Düşük",
+      "ai_guvenlik_katmani": {
+        "teshis_engeli": true,
+        "yetki_siniri": "bagimsiz_analiz"
+      }
+    }
+  ],
+  "davranis_oruntu_esikleri": [
+    {
+      "id": "duygusal_yeme",
+      "baslik": "Duygusal / Stres Kaynaklı Yeme",
+      "kural": "stres_duzeyi >= 7 && aclik_olmadan_yeme_tekrari >= 2",
+      "puan_etkisi": 25,
+      "yonlendirme": "Psikolog / Terapist + Diyetisyen"
+    },
+    {
+      "id": "kisitlama_telafi",
+      "baslik": "Aşırı Kısıtlama – Aşırı Yeme – Telafi (Suçluluk) Döngüsü",
+      "kural": "yemek_sonrasi_sucluluk === true || Math.abs(enerji_dengesi_kcal) >= 500",
+      "puan_etkisi": 20,
+      "yonlendirme": "Uzman Diyetisyen + Psikolog"
+    },
+    {
+      "id": "tarti_kaygisi",
+      "baslik": "Beden Algısı ve Tartı Kaygısı",
+      "kural": "bmi >= 18.5 && bmi <= 24.9 && haftalik_tartilma >= 10",
+      "puan_etkisi": 15,
+      "yonlendirme": "Psikolog / Davranış Danışmanı"
+    },
+    {
+      "id": "gece_yeme_uyku",
+      "baslik": "Gece Yeme ve Düzensiz Uyku İlişkisi",
+      "kural": "uyku_saati < 6 && gece_ogunu_sikligi >= 2",
+      "puan_etkisi": 20,
+      "yonlendirme": "Aile Hekimi / Sağlıklı Hayat Merkezi + Diyetisyen"
+    }
+  ],
+  "ornek_ogun_kalori_listesi": {
+    "kahvalti": [
+      { "ad": "Yulaflı Yoğurt Kasesi & Muz", "kcal": 340 },
+      { "ad": "2 Haşlanmış Yumurta, Peynir & Tam Buğday Ekmek", "kcal": 410 },
+      { "ad": "Simit + Kaşar Peyniri + Çay", "kcal": 520 }
+    ],
+    "ogle": [
+      { "ad": "Izgara Tavuk Salata (Zeytinyağlı)", "kcal": 460 },
+      { "ad": "Mercimek Çorbası + Bulgur Pilavı + Yoğurt", "kcal": 550 },
+      { "ad": "Tavuk Döner Dürüm + Ayran", "kcal": 690 }
+    ],
+    "aksam": [
+      { "ad": "Fırında Somon & Buharda Sebze", "kcal": 490 },
+      { "ad": "Zeytinyağlı Taze Fasulye + Cacık + 1 Dilim Ekmek", "kcal": 380 },
+      { "ad": "Kıymalı Makarna + Salata", "kcal": 640 }
+    ],
+    "atistirmalik": [
+      { "ad": "1 Avuç Çiğ Badem + 1 Elma", "kcal": 210 },
+      { "ad": "Paketli Çikolatalı Gofret & Şekerli Kahve", "kcal": 430 },
+      { "ad": "Gece Geç Saat Sandviç / Cips (Simülasyon)", "kcal": 510 }
+    ]
+  }
+}
