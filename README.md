@@ -23,8 +23,13 @@ HELTYA hiçbir koşulda tıbbi teşhis koymaz, ilaç veya tedavi/diyet reçetesi
 - **Yasak:** Tıbbi teşhis koyma, ilaç önerme, tedavi veya kişiye özel tıbbi diyet reçetesi oluşturma.
 
 ## 4. Teknik Mimari ve Veri Şeffaflığı
-- **Altyapı:** Tamamen ücretsiz, sunucusuz mimari (`index.html` + Tailwind CSS + Chart.js + saf JavaScript + `data.json`), GitHub Pages üzerinden canlı yayın.
-- **Güvenlik & Çevrimdışı Yedek (Offline Fallback):** Canlı koda gizli API anahtarı gömülmez. İnternet bağlantısı olmasa dahi kural tabanlı analiz motoru kusursuz çalışır.
+- **Modüler Altyapı:** Tamamen ücretsiz, sunucusuz mimari (`index.html` + Tailwind CSS + Chart.js + saf JavaScript), GitHub Pages üzerinden canlı yayın.
+  - `index.html`: Kullanıcı arayüzü, canlı kamera (`getUserMedia` + galeri seçeneği), bildirim önizlemesi ve PDF yazdırma çıktısı.
+  - `calculations.js`: BMI, enerji dengesi ve risk skorunu yapay zekâdan bağımsız hesaplayan deterministik motor.
+  - `safety.js`: Tıbbi teşhis, ilaç ve reçete ifadelerini filtreleyen güvenlik katmanı.
+  - `ai-agents.js`: Sırayla çalışan 3 rollü Gemini API ajan sistemi (`dataAnalyst` → `lifestyleCoach` → `referralAgent`) ve kural tabanlı yedek (offline fallback) mod.
+  - `data.json`: 3 örnek kullanıcı profili, 4 davranış örüntüsü eşiği ve örnek öğün kalori listesi.
+- **Güvenlik & Çevrimdışı Yedek (Offline Fallback):** Canlı koda gizli API anahtarı gömülmez. API anahtarı veya internet bağlantısı olmasa dahi kural tabanlı analiz motoru kesintisiz çalışır.
 - **Veri Şeffaflığı:** Tüm tartı ve öğün kalori değerleri tahmini/simülasyon verisidir (Yetişkin referansı: BMI 18.5–24.9).
 
 ## 5. Ekip
