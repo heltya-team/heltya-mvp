@@ -17,8 +17,8 @@
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased">
 
-  <!-- Üst Başlık & AI Güvenlik ve Yetki Sınırları -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+  <!-- Üst Başlık -->
+  <header class="bg-white border-b border-slate-200 no-print">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shadow-sm">H</div>
@@ -26,7 +26,7 @@
           <h1 class="text-lg font-bold text-slate-900 leading-tight">
             HELTYA <span class="text-emerald-600 font-medium text-sm">| Kişisel Sağlık ve Yaşam Simülatörü</span>
           </h1>
-          <p class="text-xs text-slate-500">SKA 3 – Sağlık ve Kaliteli Yaşam · Tahmini / Simülasyon Verisi</p>
+          <p class="text-xs text-slate-500">SKA 3 – Sağlık ve Kaliteli Yaşam · Modüler AI Ajan Mimarisi</p>
         </div>
       </div>
 
@@ -65,7 +65,7 @@
         </div>
       </div>
 
-      <!-- Huawei Tartı Simülasyonu & Enerji -->
+      <!-- Fiziksel Ölçüm & Enerji -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="font-semibold text-slate-900 text-sm">Fiziksel Ölçüm (Simülasyon)</h2>
@@ -127,7 +127,6 @@
             <input id="harcama" type="range" min="1200" max="3500" step="50" value="1950" class="w-full accent-sky-600" />
           </div>
 
-          <!-- Simüle Fotoğraf / Öğün Ekleme -->
           <div class="flex gap-2 pt-1">
             <label class="flex-1 text-center text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 px-2 rounded-xl cursor-pointer transition font-medium">
               Fotoğraf Yükle
@@ -142,7 +141,7 @@
 
         <hr class="border-slate-100" />
 
-        <!-- Davranışsal Beyan Kayıtları (4 Örüntü İçin) -->
+        <!-- Davranışsal Beyan Kayıtları -->
         <div class="space-y-3">
           <h3 class="font-semibold text-slate-900 text-xs">Davranışsal Kayıtlar (Kullanıcı Beyanı)</h3>
 
@@ -269,24 +268,26 @@
         </div>
       </div>
 
-      <!-- 3 Rollü AI Ajan Paneli (Offline Fallback Destekli) -->
+      <!-- 3 Rollü AI Ajan Paneli (Modüler: calculations.js + safety.js + ai-agents.js) -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 print-card">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 class="text-base font-bold text-slate-900">3 Rollü Analiz & Uzman Yönlendirme Paneli</h3>
-            <p class="text-xs text-slate-500">Kural Tabanlı Güvenlik Katmanı Aktif · Teşhis konulmaz, uzman görüşü önerilir.</p>
+            <h3 class="text-base font-bold text-slate-900">3 Rollü AI Ajan & Uzman Yönlendirme Paneli</h3>
+            <p id="aiDurum" class="text-xs text-slate-500">Kural Tabanlı (Offline) Mod · API Key girilirse 3 ayrı canlı Gemini ajanı sırayla çalışır.</p>
           </div>
-          <div class="flex gap-2 no-print">
-            <button onclick="analizEt()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <input id="apiKeyInput" type="password" placeholder="Gemini API Key (opsiyonel)"
+                   class="text-xs px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 w-48" />
+            <button id="analizBtn" onclick="canliAnalizEt()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
               Senaryoyu Analiz Et
             </button>
             <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition">
-              PDF Rapor İndir (Yazdır)
+              PDF Rapor İndir
             </button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div id="ajanKartlar" class="grid grid-cols-1 md:grid-cols-3 gap-3 transition-opacity duration-200">
           <div class="rounded-xl bg-sky-50 border border-sky-200 p-3.5">
             <h4 class="text-xs font-bold text-sky-900 mb-1.5">1. Veri & Örüntü Analisti</h4>
             <p id="ajan1" class="text-xs text-slate-700 leading-relaxed"></p>
@@ -304,23 +305,28 @@
 
       <!-- KVKK & Şeffaflık Notu -->
       <div class="text-[11px] text-slate-500 bg-white border border-slate-200 rounded-xl p-3 print-card">
-        <strong>Veri Gizliliği & Sorumluluk Notu:</strong> Bu prototipte gösterilen tüm ölçümler simülasyon/tahmin amaçlıdır. Gerçek kullanımda sağlık verileri KVKK kapsamında özel nitelikli kişisel veri olduğundan açık rıza ile işlenir ve PDF raporu yalnızca <strong>kullanıcının kendi kontrolünde</strong> uzmanıyla paylaşılır. Komisyonlu uzman sıralaması yapılmaz.
+        <strong>Veri Gizliliği & Sorumluluk Notu:</strong> Bu prototipte gösterilen tüm ölçümler simülasyon/tahmin amaçlıdır. Girilen Gemini API anahtarı hiçbir sunucuya veya GitHub deposuna kaydedilmez; yalnızca tarayıcınızda çalışır. Tüm AI çıktıları <code>safety.js</code> güvenlik filtresinden geçirilir.
       </div>
     </section>
   </main>
 
+  <!-- Modüler Dosyalar -->
+  <script src="calculations.js"></script>
+  <script src="safety.js"></script>
+  <script src="ai-agents.js"></script>
+
   <script>
     const ids = ['kilo', 'boy', 'yag', 'kas', 'alinan', 'harcama', 'stres', 'uyku', 'acliksiz', 'sucluluk', 'tartiKaygi', 'geceYeme'];
     ids.forEach(id => {
-      document.getElementById(id).addEventListener('input', hesapla);
-      document.getElementById(id).addEventListener('change', hesapla);
+      document.getElementById(id).addEventListener('input', guncelle);
+      document.getElementById(id).addEventListener('change', guncelle);
     });
 
     document.getElementById('ornekYemekBtn').addEventListener('click', () => {
       const el = document.getElementById('alinan');
       el.value = Math.min(4000, Number(el.value) + 380);
       document.getElementById('fotoDurum').textContent = 'Örnek öğün eklendi (+380 kcal · tahmini, düzenlenebilir).';
-      hesapla();
+      guncelle();
     });
 
     document.getElementById('fotoInput').addEventListener('change', (e) => {
@@ -328,11 +334,10 @@
         const el = document.getElementById('alinan');
         el.value = Math.min(4000, Number(el.value) + 420);
         document.getElementById('fotoDurum').textContent = `"${e.target.files[0].name}" yüklendi (~420 kcal tahmini eklendi).`;
-        hesapla();
+        guncelle();
       }
     });
 
-    // Chart.js Kurulumu
     const ctx = document.getElementById('healthChart').getContext('2d');
     const healthChart = new Chart(ctx, {
       type: 'bar',
@@ -352,7 +357,24 @@
       }
     });
 
-    let sonDurum = {};
+    let sonVeri = {};
+
+    function girdiOku() {
+      return {
+        kilo: Number(document.getElementById('kilo').value),
+        boy: Number(document.getElementById('boy').value),
+        yag: Number(document.getElementById('yag').value),
+        kas: Number(document.getElementById('kas').value),
+        alinan: Number(document.getElementById('alinan').value),
+        harcama: Number(document.getElementById('harcama').value),
+        stres: Number(document.getElementById('stres').value),
+        uyku: Number(document.getElementById('uyku').value),
+        acliksiz: Number(document.getElementById('acliksiz').value),
+        sucluluk: document.getElementById('sucluluk').checked,
+        tartiKaygi: document.getElementById('tartiKaygi').checked,
+        geceYeme: document.getElementById('geceYeme').checked
+      };
+    }
 
     function senaryoYukle(tip) {
       if (tip === 'yuksek') {
@@ -395,87 +417,53 @@
         document.getElementById('tartiKaygi').checked = false;
         document.getElementById('geceYeme').checked = false;
       }
-      hesapla();
-      analizEt();
+      guncelle();
     }
 
-    function hesapla() {
-      const kilo = Number(document.getElementById('kilo').value);
-      const boy = Number(document.getElementById('boy').value);
-      const yag = Number(document.getElementById('yag').value);
-      const kas = Number(document.getElementById('kas').value);
-      const alinan = Number(document.getElementById('alinan').value);
-      const harcama = Number(document.getElementById('harcama').value);
-      const stres = Number(document.getElementById('stres').value);
-      const uyku = Number(document.getElementById('uyku').value);
-      const acliksiz = Number(document.getElementById('acliksiz').value);
-      const sucluluk = document.getElementById('sucluluk').checked;
-      const tartiKaygi = document.getElementById('tartiKaygi').checked;
-      const geceYeme = document.getElementById('geceYeme').checked;
+    async function guncelle() {
+      const d = hesaplaSaglikVerileri(girdiOku());
+      sonVeri = d;
 
-      const bmi = kilo / ((boy / 100) ** 2);
-      const net = alinan - harcama;
-      const bmiNormal = bmi >= 18.5 && bmi <= 24.9;
-      const bmiMetin = bmi < 18.5 ? 'Düşük' : bmiNormal ? 'Normal Aralık' : bmi < 30 ? 'Fazla Kilolu' : 'Yüksek';
+      document.getElementById('kiloVal').textContent = `${d.kilo} kg`;
+      document.getElementById('boyVal').textContent = `${d.boy} cm`;
+      document.getElementById('yagVal').textContent = d.yag;
+      document.getElementById('kasVal').textContent = d.kas;
+      document.getElementById('alinanVal').textContent = `${d.alinan.toLocaleString('tr-TR')} kcal`;
+      document.getElementById('harcamaVal').textContent = `${d.harcama.toLocaleString('tr-TR')} kcal`;
+      document.getElementById('stresVal').textContent = `${d.stres} / 10`;
+      document.getElementById('uykuVal').textContent = `${d.uyku} saat`;
+      document.getElementById('acliksizVal').textContent = `${d.acliksiz} kez`;
 
-      // 4 Davranışsal Örüntü Tespiti
-      const oruntuler = [];
-      if (stres >= 7 && acliksiz >= 2) oruntuler.push('Duygusal / Stres Kaynaklı Yeme');
-      if (sucluluk || net <= -600) oruntuler.push('Kısıtlama & Telafi Döngüsü');
-      if (tartiKaygi) oruntuler.push('Beden Algısı & Tartı Kaygısı');
-      if (uyku < 6 && geceYeme) oruntuler.push('Gece Yeme & Düzensiz Uyku');
-
-      // Risk Skoru (0-100)
-      let risk = 10 + stres * 4 + acliksiz * 5;
-      if (uyku < 6) risk += 12;
-      if (sucluluk) risk += 12;
-      if (tartiKaygi) risk += 10;
-      if (geceYeme) risk += 8;
-      if (Math.abs(net) > 500) risk += 8;
-      risk = Math.max(5, Math.min(100, risk));
-
-      // DOM Güncellemeleri
-      document.getElementById('kiloVal').textContent = `${kilo} kg`;
-      document.getElementById('boyVal').textContent = `${boy} cm`;
-      document.getElementById('yagVal').textContent = yag;
-      document.getElementById('kasVal').textContent = kas;
-      document.getElementById('alinanVal').textContent = `${alinan.toLocaleString('tr-TR')} kcal`;
-      document.getElementById('harcamaVal').textContent = `${harcama.toLocaleString('tr-TR')} kcal`;
-      document.getElementById('stresVal').textContent = `${stres} / 10`;
-      document.getElementById('uykuVal').textContent = `${uyku} saat`;
-      document.getElementById('acliksizVal').textContent = `${acliksiz} kez`;
-
-      document.getElementById('bmiVal').textContent = bmi.toFixed(1);
-      document.getElementById('bmiDurum').textContent = bmiMetin;
-      document.getElementById('kpiBmi').textContent = bmi.toFixed(1);
-      document.getElementById('kpiBmiEtiket').textContent = bmiMetin;
+      document.getElementById('bmiVal').textContent = d.bmi;
+      document.getElementById('bmiDurum').textContent = d.bmiMetin;
+      document.getElementById('kpiBmi').textContent = d.bmi;
+      document.getElementById('kpiBmiEtiket').textContent = d.bmiMetin;
 
       const netEl = document.getElementById('netKaloriVal');
-      netEl.textContent = `${net > 0 ? '+' : ''}${net} kcal`;
-      netEl.className = `text-xl font-bold mt-1 ${Math.abs(net) > 450 ? 'text-rose-600' : 'text-emerald-600'}`;
-      document.getElementById('netKaloriEtiket').textContent = net > 0 ? 'Fazla (tahmini)' : net < 0 ? 'Açık (tahmini)' : 'Dengede';
+      netEl.textContent = `${d.net > 0 ? '+' : ''}${d.net} kcal`;
+      netEl.className = `text-xl font-bold mt-1 ${Math.abs(d.net) > 450 ? 'text-rose-600' : 'text-emerald-600'}`;
+      document.getElementById('netKaloriEtiket').textContent = d.net > 0 ? 'Fazla (tahmini)' : d.net < 0 ? 'Açık (tahmini)' : 'Dengede';
 
-      document.getElementById('riskSkorVal').textContent = `${risk} / 100`;
-      document.getElementById('riskSeviye').textContent = risk >= 65 ? 'Yüksek Örüntü' : risk >= 40 ? 'Orta Örüntü' : 'Düşük Risk';
-      document.getElementById('kpiUyku').textContent = uyku;
-      document.getElementById('kpiStres').textContent = stres;
+      document.getElementById('riskSkorVal').textContent = `${d.risk} / 100`;
+      document.getElementById('riskSeviye').textContent = d.riskSeviye;
+      document.getElementById('kpiUyku').textContent = d.uyku;
+      document.getElementById('kpiStres').textContent = d.stres;
 
-      // Uyarı Kartı
       const uyariKart = document.getElementById('uyariKart');
       const rozetAlani = document.getElementById('oruntuRozetler');
       rozetAlani.innerHTML = '';
 
-      if (oruntuler.length > 0) {
+      if (d.oruntuler.length > 0) {
         uyariKart.className = 'rounded-2xl border border-rose-200 bg-rose-50 p-4 print-card';
-        document.getElementById('uyariBaslik').textContent = `${oruntuler.length} Davranışsal Risk Örüntüsü Gözlemlendi (Tanı Değildir)`;
-        oruntuler.forEach(o => {
+        document.getElementById('uyariBaslik').textContent = `${d.oruntuler.length} Davranışsal Risk Örüntüsü Gözlemlendi (Tanı Değildir)`;
+        d.oruntuler.forEach(o => {
           const span = document.createElement('span');
           span.className = 'px-2.5 py-0.5 rounded-full bg-white text-rose-700 border border-rose-200 text-[11px] font-semibold';
           span.textContent = o;
           rozetAlani.appendChild(span);
         });
         document.getElementById('uyariMetin').textContent =
-          `Fiziksel ölçümün (${bmi.toFixed(1)} — ${bmiMetin}) tek başına yeterli değildir. Beyan ettiğin kayıtlar bu örüntülere işaret ediyor; istersen gözlem raporunu bir diyetisyen, psikolog veya aile hekimiyle paylaşabilirsin.`;
+          `Fiziksel ölçümün (${d.bmi} — ${d.bmiMetin}) tek başına yeterli değildir. Beyan ettiğin kayıtlar bu örüntülere işaret ediyor; istersen gözlem raporunu bir diyetisyen, psikolog veya aile hekimiyle paylaşabilirsin.`;
       } else {
         uyariKart.className = 'rounded-2xl border border-emerald-200 bg-emerald-50 p-4 print-card';
         document.getElementById('uyariBaslik').textContent = 'Belirgin Risk Örüntüsü Gözlemlenmedi';
@@ -484,34 +472,55 @@
       }
 
       document.getElementById('egzersizOneri').textContent =
-        sucluluk || net <= -600
+        d.sucluluk || d.net <= -600
           ? '15 dk Rahatlatıcı Nefes & Esneme (Kısıtlama/telafi baskısı olmadan)'
-          : net > 300
+          : d.net > 300
             ? '20–30 dk Hafif Tempolu Yürüyüş & Mobilite'
             : '15 dk Günlük Esneme & Kısa Yürüyüş';
 
-      healthChart.data.datasets[0].data = [alinan, harcama, risk * 25];
+      healthChart.data.datasets[0].data = [d.alinan, d.harcama, d.risk * 25];
       healthChart.update();
 
-      sonDurum = { bmi: bmi.toFixed(1), bmiMetin, yag, kas, alinan, harcama, net, stres, uyku, acliksiz, sucluluk, tartiKaygi, geceYeme, risk, oruntuler };
+      // Slider oynatırken otomatik offline önizleme güncelle (API kotası yakmamak için)
+      const offlineSonuc = await tumAjanlariCalistir(d, '');
+      document.getElementById('ajan1').textContent = offlineSonuc.analist;
+      document.getElementById('ajan2').textContent = offlineSonuc.koc;
+      document.getElementById('ajan3').textContent = offlineSonuc.yonlendirme;
     }
 
-    function analizEt() {
-      const d = sonDurum;
-      document.getElementById('ajan1').textContent =
-        `BMI ${d.bmi} (${d.bmiMetin}, tahmini), yağ %${d.yag}. Günlük enerji dengesi ${d.net > 0 ? '+' : ''}${d.net} kcal, stres ${d.stres}/10, uyku ${d.uyku} saat. Açlık olmadan yeme tekrarı ${d.acliksiz} kez bildirildi. Risk skoru: ${d.risk}/100.`;
+    async function canliAnalizEt() {
+      const btn = document.getElementById('analizBtn');
+      const durumEl = document.getElementById('aiDurum');
+      const kartlar = document.getElementById('ajanKartlar');
+      const apiKey = document.getElementById('apiKeyInput').value.trim();
 
-      document.getElementById('ajan2').textContent =
-        d.sucluluk || d.net <= -600
-          ? `Kısıtlama veya suçluluk bildirimi nedeniyle kilo verme/kalori açığı önerilmiyor. Bunun yerine baskısız 15 dakikalık esneme, nefes çalışması ve düzenli öğün rutini destekleniyor.`
-          : d.stres >= 7
-            ? `Yüksek stres (${d.stres}/10) ve ${d.uyku} saat uyku gözlemlendi. Yoğun antrenman yerine 20 dk hafif yürüyüş ve uyku hijyeni dengeyi korumanı kolaylaştırabilir.`
-            : `Enerji ve davranış dengen olumlu görünüyor. Mevcut alışkanlığını korumak için haftalık hafif hareket rutinine devam edebilirsin.`;
+      btn.disabled = true;
+      btn.textContent = '3 Ajan Çalışıyor...';
+      kartlar.classList.add('opacity-50');
+      durumEl.textContent = apiKey
+        ? 'Ajan 1 (Analist) → Ajan 2 (Koç) → Ajan 3 (Yönlendirme) Gemini üzerinden çalıştırılıyor...'
+        : 'Kural Tabanlı (Offline) ajanlar çalıştırılıyor...';
 
-      document.getElementById('ajan3').textContent =
-        d.oruntuler.length > 0
-          ? `Tespit edilen örüntüler: ${d.oruntuler.join(', ')} (tıbbi tanı değildir). Bu özeti kontrolün dahilinde bir diyetisyen, psikolog veya aile hekimi (Sağlıklı Hayat Merkezi) ile değerlendirmen önerilir.`
-          : `Acil bir risk örüntüsü gözlemlenmedi. Düzenli gözlem sürdürülerek ihtiyaç duyulduğunda aile hekimi veya diyetisyenden görüş alınabilir.`;
+      const sonuc = await tumAjanlariCalistir(sonVeri, apiKey);
+
+      document.getElementById('ajan1').textContent = sonuc.analist;
+      document.getElementById('ajan2').textContent = sonuc.koc;
+      document.getElementById('ajan3').textContent = sonuc.yonlendirme;
+
+      if (sonuc.mod === 'gemini') {
+        durumEl.textContent = '✓ 3 Ayrı Canlı Google Gemini Ajanı Tamamlandı (safety.js filtresinden geçti)';
+        durumEl.className = 'text-xs text-emerald-700 font-semibold';
+      } else if (sonuc.mod === 'fallback') {
+        durumEl.textContent = 'API bağlantısı kurulamadı, güvenli Kural Tabanlı (Offline) moda geçildi.';
+        durumEl.className = 'text-xs text-amber-700 font-medium';
+      } else {
+        durumEl.textContent = '✓ Kural Tabanlı (Offline) Analiz Güncellendi · Canlı AI için API Key girebilirsin.';
+        durumEl.className = 'text-xs text-emerald-700 font-medium';
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Senaryoyu Analiz Et';
+      kartlar.classList.remove('opacity-50');
     }
 
     function gorevDurum(tip) {
@@ -529,9 +538,7 @@
       }
     }
 
-    // Başlangıç
-    hesapla();
-    analizEt();
+    guncelle();
   </script>
 </body>
 </html>
