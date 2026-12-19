@@ -13,9 +13,23 @@
       .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
       main { display: block !important; max-width: 100% !important; padding: 0 !important; }
     }
+    .pulse-ring {
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.55);
+      transition: box-shadow 0.4s ease;
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Simüle Bildirim Toast (Duolingo Tarzı Baskısız Hatırlatma Önizlemesi) -->
+  <div id="bildirimToast" class="hidden fixed top-4 right-4 z-50 max-w-xs w-full bg-white border border-emerald-200 shadow-lg rounded-2xl p-3.5 flex items-start gap-3 no-print">
+    <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 text-sm">H</div>
+    <div class="flex-1">
+      <p class="text-[11px] font-bold text-slate-900">HELTYA Hatırlatma <span class="text-slate-400 font-normal">· Şimdi</span></p>
+      <p id="bildirimIcerik" class="text-xs text-slate-600 mt-0.5 leading-snug"></p>
+    </div>
+    <button onclick="document.getElementById('bildirimToast').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-xs font-bold">✕</button>
+  </div>
 
   <!-- Üst Başlık -->
   <header class="bg-white border-b border-slate-200 no-print">
@@ -31,6 +45,9 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-medium">
+        <button onclick="bildirimGoster()" class="px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition">
+          🔔 Bildirim Önizle
+        </button>
         <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
           ● Bağımsız: Analiz & Rapor
         </span>
@@ -108,7 +125,7 @@
 
         <hr class="border-slate-100" />
 
-        <!-- Enerji Dengesi -->
+        <!-- Enerji Dengesi & Kamera/Galeri -->
         <div class="space-y-3">
           <h3 class="font-semibold text-slate-900 text-xs">Günlük Enerji Dengesi (Tahmini)</h3>
           <div>
@@ -127,15 +144,19 @@
             <input id="harcama" type="range" min="1200" max="3500" step="50" value="1950" class="w-full accent-sky-600" />
           </div>
 
-          <div class="flex gap-2 pt-1">
-            <label class="flex-1 text-center text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 px-2 rounded-xl cursor-pointer transition font-medium">
-              Fotoğraf Yükle
-              <input id="fotoInput" type="file" accept="image/*" class="hidden" />
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <label class="text-center text-[11px] bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 py-2 px-2 rounded-xl cursor-pointer transition font-semibold">
+              📷 Kamera ile Çek
+              <input id="kameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
             </label>
-            <button id="ornekYemekBtn" type="button" class="flex-1 text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 py-2 px-2 rounded-xl font-medium transition">
-              + Örnek Öğün (+380)
-            </button>
+            <label class="text-center text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 py-2 px-2 rounded-xl cursor-pointer transition font-semibold">
+              🖼️ Galeriden Seç
+              <input id="galeriInput" type="file" accept="image/*" class="hidden" />
+            </label>
           </div>
+          <button id="ornekYemekBtn" type="button" class="w-full text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 py-2 px-2 rounded-xl font-medium transition">
+            + Örnek Öğün Ekle (+380 kcal)
+          </button>
           <p id="fotoDurum" class="text-[10px] text-slate-500"></p>
         </div>
 
@@ -268,7 +289,7 @@
         </div>
       </div>
 
-      <!-- 3 Rollü AI Ajan Paneli (Modüler: calculations.js + safety.js + ai-agents.js) -->
+      <!-- 3 Rollü AI Ajan Paneli -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 print-card">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -288,15 +309,15 @@
         </div>
 
         <div id="ajanKartlar" class="grid grid-cols-1 md:grid-cols-3 gap-3 transition-opacity duration-200">
-          <div class="rounded-xl bg-sky-50 border border-sky-200 p-3.5">
+          <div class="ajan-kutu rounded-xl bg-sky-50 border border-sky-200 p-3.5">
             <h4 class="text-xs font-bold text-sky-900 mb-1.5">1. Veri & Örüntü Analisti</h4>
             <p id="ajan1" class="text-xs text-slate-700 leading-relaxed"></p>
           </div>
-          <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3.5">
+          <div class="ajan-kutu rounded-xl bg-emerald-50 border border-emerald-200 p-3.5">
             <h4 class="text-xs font-bold text-emerald-900 mb-1.5">2. Yaşam Tarzı & Egzersiz Koçu</h4>
             <p id="ajan2" class="text-xs text-slate-700 leading-relaxed"></p>
           </div>
-          <div class="rounded-xl bg-amber-50 border border-amber-200 p-3.5">
+          <div class="ajan-kutu rounded-xl bg-amber-50 border border-amber-200 p-3.5">
             <h4 class="text-xs font-bold text-amber-900 mb-1.5">3. Uzman Yönlendirme Asistanı</h4>
             <p id="ajan3" class="text-xs text-slate-700 leading-relaxed"></p>
           </div>
@@ -322,6 +343,18 @@
       document.getElementById(id).addEventListener('change', guncelle);
     });
 
+    function fotoIsle(input, kaynak) {
+      if (input.files && input.files.length > 0) {
+        const el = document.getElementById('alinan');
+        el.value = Math.min(4000, Number(el.value) + 420);
+        document.getElementById('fotoDurum').textContent = `${kaynak}: "${input.files[0].name}" eklendi (~420 kcal tahmini).`;
+        guncelle();
+      }
+    }
+
+    document.getElementById('kameraInput').addEventListener('change', (e) => fotoIsle(e.target, '📷 Kamera'));
+    document.getElementById('galeriInput').addEventListener('change', (e) => fotoIsle(e.target, '🖼️ Galeri'));
+
     document.getElementById('ornekYemekBtn').addEventListener('click', () => {
       const el = document.getElementById('alinan');
       el.value = Math.min(4000, Number(el.value) + 380);
@@ -329,14 +362,20 @@
       guncelle();
     });
 
-    document.getElementById('fotoInput').addEventListener('change', (e) => {
-      if (e.target.files.length > 0) {
-        const el = document.getElementById('alinan');
-        el.value = Math.min(4000, Number(el.value) + 420);
-        document.getElementById('fotoDurum').textContent = `"${e.target.files[0].name}" yüklendi (~420 kcal tahmini eklendi).`;
-        guncelle();
-      }
-    });
+    const bildirimMesajlari = [
+      'Bugün 10 dakikalık kısa bir esneme iyi gelebilir. Hazır olduğunda başlayabilirsin!',
+      'Su içmek için küçük bir mola ister misin? Küçük adımlar fark yaratır.',
+      'Kendini suçlamadan, dengeli bir öğünle devam etmek yeterli. Yanındayız.'
+    ];
+    let bildirimIndex = 0;
+    function bildirimGoster() {
+      const toast = document.getElementById('bildirimToast');
+      document.getElementById('bildirimIcerik').textContent = bildirimMesajlari[bildirimIndex % bildirimMesajlari.length];
+      bildirimIndex++;
+      toast.classList.remove('hidden');
+      clearTimeout(window._bildirimTimer);
+      window._bildirimTimer = setTimeout(() => toast.classList.add('hidden'), 4500);
+    }
 
     const ctx = document.getElementById('healthChart').getContext('2d');
     const healthChart = new Chart(ctx, {
@@ -481,7 +520,6 @@
       healthChart.data.datasets[0].data = [d.alinan, d.harcama, d.risk * 25];
       healthChart.update();
 
-      // Slider oynatırken otomatik offline önizleme güncelle (API kotası yakmamak için)
       const offlineSonuc = await tumAjanlariCalistir(d, '');
       document.getElementById('ajan1').textContent = offlineSonuc.analist;
       document.getElementById('ajan2').textContent = offlineSonuc.koc;
@@ -492,10 +530,11 @@
       const btn = document.getElementById('analizBtn');
       const durumEl = document.getElementById('aiDurum');
       const kartlar = document.getElementById('ajanKartlar');
+      const kutular = document.querySelectorAll('.ajan-kutu');
       const apiKey = document.getElementById('apiKeyInput').value.trim();
 
       btn.disabled = true;
-      btn.textContent = '3 Ajan Çalışıyor...';
+      btn.textContent = 'Analiz ediliyor...';
       kartlar.classList.add('opacity-50');
       durumEl.textContent = apiKey
         ? 'Ajan 1 (Analist) → Ajan 2 (Koç) → Ajan 3 (Yönlendirme) Gemini üzerinden çalıştırılıyor...'
@@ -508,19 +547,23 @@
       document.getElementById('ajan3').textContent = sonuc.yonlendirme;
 
       if (sonuc.mod === 'gemini') {
-        durumEl.textContent = '✓ 3 Ayrı Canlı Google Gemini Ajanı Tamamlandı (safety.js filtresinden geçti)';
+        durumEl.textContent = '✓ Analiz güncellendi · 3 Ayrı Canlı Gemini Ajanı Tamamlandı';
         durumEl.className = 'text-xs text-emerald-700 font-semibold';
       } else if (sonuc.mod === 'fallback') {
         durumEl.textContent = 'API bağlantısı kurulamadı, güvenli Kural Tabanlı (Offline) moda geçildi.';
         durumEl.className = 'text-xs text-amber-700 font-medium';
       } else {
-        durumEl.textContent = '✓ Kural Tabanlı (Offline) Analiz Güncellendi · Canlı AI için API Key girebilirsin.';
+        durumEl.textContent = '✓ Analiz güncellendi · Kural Tabanlı (Offline) Mod';
         durumEl.className = 'text-xs text-emerald-700 font-medium';
       }
 
       btn.disabled = false;
       btn.textContent = 'Senaryoyu Analiz Et';
       kartlar.classList.remove('opacity-50');
+
+      // Kutuların etrafında kısa yeşil parlama efekti
+      kutular.forEach(k => k.classList.add('pulse-ring'));
+      setTimeout(() => kutular.forEach(k => k.classList.remove('pulse-ring')), 1200);
     }
 
     function gorevDurum(tip) {
