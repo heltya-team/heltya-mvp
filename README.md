@@ -1,4 +1,4 @@
-#HELTYA — Kişisel Sağlık ve Yaşam Simülatörü
+HELTYA — Kişisel Sağlık ve Yaşam Simülatörü
 
 **KodRota Hackathon · SKA 3: Sağlık ve Kaliteli Yaşam**
 
