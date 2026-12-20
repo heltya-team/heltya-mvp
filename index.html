@@ -9,6 +9,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- API Key'siz Tarayıcı İçi Görsel Tanıma (TensorFlow.js + MobileNet) -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
   <style>
     @media print {
       .no-print { display: none !important; }
@@ -323,7 +326,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="text-base font-bold text-slate-900">3 Rollü AI Ajan & Uzman Yönlendirme Paneli</h3>
-            <p id="aiDurum" class="text-xs text-slate-500">Kural Tabanlı (Offline) Mod · API Key girilirse canlı AI ajanları ve görsel kalori analizi çalışır.</p>
+            <p id="aiDurum" class="text-xs text-slate-500">Kural Tabanlı (Offline) Mod · API Key girilirse canlı AI ajanları çalışır.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
             <select id="aiProviderSelect" onchange="aiAyarKaydet()"
@@ -332,7 +335,7 @@
               <option value="openai">ChatGPT (OpenAI)</option>
               <option value="claude">Claude (Anthropic)</option>
             </select>
-            <input id="apiKeyInput" type="password" oninput="aiAyarKaydet()" placeholder="API Key (cihazında saklanır)"
+            <input id="apiKeyInput" type="password" oninput="aiAyarKaydet()" placeholder="API Key (isteğe bağlı)"
                    class="text-xs px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 w-44" />
             <button id="analizBtn" onclick="canliAnalizEt()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
               Senaryoyu Analiz Et
@@ -412,7 +415,7 @@
       </div>
 
       <div class="text-[11px] text-slate-500 bg-white border border-slate-200 rounded-xl p-3 print-card">
-        <strong>Veri Gizliliği & Sorumluluk Notu:</strong> Bu prototipte gösterilen tüm ölçümler simülasyon/tahmin amaçlıdır. Girilen API anahtarı hiçbir sunucuya veya GitHub deposuna kaydedilmez; yalnızca tarayıcınızda çalışır. Tüm AI çıktıları <code>safety.js</code> güvenlik filtresinden geçirilir.
+        <strong>Veri Gizliliği & Sorumluluk Notu:</strong> Bu prototipte gösterilen tüm ölçümler simülasyon/tahmin amaçlıdır. Fotoğraf analizi API Key olmadan tamamen cihazınızın tarayıcısında (TensorFlow.js MobileNet) çalışır ve görsel hiçbir sunucuya gönderilmez.
       </div>
     </section>
 
@@ -470,7 +473,7 @@
       document.getElementById(id).addEventListener('change', guncelle);
     });
 
-    // Canlı Kamera & Otomatik AI Görsel Kalori Analizi
+    // Canlı Kamera
     let kameraAkisi = null;
     async function kameraAc() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -490,6 +493,64 @@
       if (kameraAkisi) { kameraAkisi.getTracks().forEach(t => t.stop()); kameraAkisi = null; }
     }
 
+    // API Key'siz Yerel AI (MobileNet) Yiyecek -> Kalori Eşleştirme Tablosu
+    const YEMEK_SOZLUK = [
+      { keys: ['pizza'], ad: 'Pizza (1 Büyük Dilim)', kcal: 285 },
+      { keys: ['cheeseburger', 'hamburger', 'burger'], ad: 'Burger / Cheeseburger', kcal: 540 },
+      { keys: ['french fries', 'fries'], ad: 'Patates Kızartması', kcal: 365 },
+      { keys: ['hotdog', 'hot dog'], ad: 'Sosisli Sandviç', kcal: 390 },
+      { keys: ['sandwich', 'bagel', 'pretzel', 'french loaf', 'bakery'], ad: 'Sandviç / Simit / Ekmekli Öğün', kcal: 380 },
+      { keys: ['burrito', 'taco', 'wrap'], ad: 'Dürüm / Wrap', kcal: 520 },
+      { keys: ['spaghetti', 'carbonara', 'pasta', 'noodle'], ad: 'Makarna / Noodle', kcal: 420 },
+      { keys: ['salad', 'caesar', 'cucumber', 'broccoli', 'cauliflower', 'cabbage', 'lettuce'], ad: 'Salata / Sebze Tabağı', kcal: 210 },
+      { keys: ['soup', 'consomme', 'stew'], ad: 'Çorba / Sulu Yemek', kcal: 220 },
+      { keys: ['banana'], ad: 'Muz', kcal: 105 },
+      { keys: ['apple', 'granny smith'], ad: 'Elma', kcal: 95 },
+      { keys: ['orange', 'clementine', 'mandarin', 'lemon'], ad: 'Portakal / Mandalina', kcal: 65 },
+      { keys: ['strawberry', 'raspberry', 'berry'], ad: 'Çilek / Orman Meyvesi', kcal: 70 },
+      { keys: ['pineapple', 'mango', 'pomegranate', 'fig', 'watermelon'], ad: 'Meyve Porsiyonu', kcal: 90 },
+      { keys: ['ice cream', 'gelato', 'popsicle'], ad: 'Dondurma', kcal: 260 },
+      { keys: ['chocolate', 'trifle', 'cake', 'muffin', 'cupcake', 'donut', 'doughnut', 'cookie', 'biscuit', 'pastry', 'pie', 'tart'], ad: 'Tatlı / Pasta / Kurabiye', kcal: 390 },
+      { keys: ['espresso', 'coffee', 'latte', 'cappuccino', 'cup', 'mug'], ad: 'Kahve / Sütlü İçecek', kcal: 140 },
+      { keys: ['tea', 'teapot'], ad: 'Çay (Şekersiz)', kcal: 5 },
+      { keys: ['water bottle', 'mineral water'], ad: 'Su', kcal: 0 },
+      { keys: ['egg', 'omelet', 'fried egg'], ad: 'Yumurta / Omlet', kcal: 190 },
+      { keys: ['cheese', 'yogurt'], ad: 'Peynir / Yoğurt Kasesi', kcal: 220 },
+      { keys: ['meat', 'steak', 'beef', 'chicken', 'drumstick', 'kebab', 'rotisserie'], ad: 'Et / Tavuk Ana Yemek', kcal: 440 },
+      { keys: ['fish', 'salmon', 'sushi', 'seafood'], ad: 'Balık / Deniz Ürünü', kcal: 350 },
+      { keys: ['rice', 'pilaf', 'risotto'], ad: 'Pilav / Pirinç Tabağı', kcal: 310 },
+      { keys: ['nut', 'almond', 'peanut', 'walnut'], ad: 'Kuruyemiş (1 Avuç)', kcal: 190 },
+      { keys: ['chips', 'popcorn', 'cracker', 'snack'], ad: 'Atıştırmalık / Cips', kcal: 320 },
+      { keys: ['plate', 'dish', 'bowl', 'tray', 'food'], ad: 'Karma Öğün Tabağı', kcal: 360 }
+    ];
+
+    let mobilenetModel = null;
+
+    async function yerelAiKaloriTahminEt(imgEl) {
+      if (!mobilenetModel) {
+        mobilenetModel = await mobilenet.load({ version: 2, alpha: 1.0 });
+      }
+      const tahminler = await mobilenetModel.classify(imgEl, 5);
+      for (const t of tahminler) {
+        const label = t.className.toLowerCase();
+        for (const item of YEMEK_SOZLUK) {
+          if (item.keys.some(k => label.includes(k))) {
+            return {
+              ad: item.ad,
+              kcal: item.kcal,
+              guven: Math.round(t.probability * 100)
+            };
+          }
+        }
+      }
+      const enYakin = tahminler[0] ? tahminler[0].className.split(',')[0] : 'Öğün';
+      return {
+        ad: `Karma Öğün (${enYakin})`,
+        kcal: 320,
+        guven: tahminler[0] ? Math.round(tahminler[0].probability * 100) : 50
+      };
+    }
+
     async function aiGorselKaloriHesapla(provider, apiKey, dataUrl, mimeType = 'image/jpeg') {
       const base64 = dataUrl.split(',')[1];
       const prompt = [
@@ -504,26 +565,15 @@
       if (provider === 'openai') {
         const resp = await fetch('https://api.openai.com/v1/chat/completions', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${apiKey}`
-          },
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
           body: JSON.stringify({
             model: 'gpt-4o-mini',
-            messages: [
-              {
-                role: 'user',
-                content: [
-                  { type: 'text', text: prompt },
-                  { type: 'image_url', image_url: { url: dataUrl } }
-                ]
-              }
-            ],
+            messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: dataUrl } }] }],
             response_format: { type: 'json_object' },
             temperature: 0.2
           })
         });
-        if (!resp.ok) throw new Error('OpenAI API hatası: ' + resp.status);
+        if (!resp.ok) throw new Error('OpenAI API hatası');
         const data = await resp.json();
         rawText = data.choices?.[0]?.message?.content || '';
       } else if (provider === 'claude') {
@@ -538,21 +588,10 @@
           body: JSON.stringify({
             model: 'claude-3-5-sonnet-20241022',
             max_tokens: 200,
-            messages: [
-              {
-                role: 'user',
-                content: [
-                  {
-                    type: 'image',
-                    source: { type: 'base64', media_type: mimeType, data: base64 }
-                  },
-                  { type: 'text', text: prompt }
-                ]
-              }
-            ]
+            messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: mimeType, data: base64 } }, { type: 'text', text: prompt }] }]
           })
         });
-        if (!resp.ok) throw new Error('Claude API hatası: ' + resp.status);
+        if (!resp.ok) throw new Error('Claude API hatası');
         const data = await resp.json();
         rawText = data.content?.[0]?.text || '';
       } else {
@@ -561,21 +600,11 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents: [
-              {
-                parts: [
-                  { text: prompt },
-                  { inline_data: { mime_type: mimeType, data: base64 } }
-                ]
-              }
-            ],
-            generationConfig: {
-              temperature: 0.2,
-              response_mime_type: 'application/json'
-            }
+            contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mimeType, data: base64 } }] }],
+            generationConfig: { temperature: 0.2, response_mime_type: 'application/json' }
           })
         });
-        if (!resp.ok) throw new Error('Gemini API hatası: ' + resp.status);
+        if (!resp.ok) throw new Error('Gemini API hatası');
         const data = await resp.json();
         rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
       }
@@ -584,33 +613,55 @@
       const sonuc = JSON.parse(temiz);
       return {
         ad: sonuc.ad || 'Tespit Edilen Öğün',
-        kcal: Math.max(1, Math.min(3000, Math.round(Number(sonuc.kcal) || 0)))
+        kcal: Math.max(0, Math.min(3000, Math.round(Number(sonuc.kcal) || 0)))
       };
     }
 
     async function fotoyuAnalizEt(dataUrl, mimeType = 'image/jpeg') {
       const durumEl = document.getElementById('fotoDurum');
+      const onizleme = document.getElementById('fotoOnizleme');
       const apiKey = document.getElementById('apiKeyInput').value.trim();
       const provider = document.getElementById('aiProviderSelect').value || 'gemini';
 
-      if (!apiKey) {
-        durumEl.className = 'text-[11px] text-amber-700 font-medium';
-        durumEl.textContent = 'Görselden otomatik kalori hesaplamak için AI Koç sekmesinden API Key gir.';
-        return;
+      // Önce görselin yüklenmesini bekle
+      await new Promise((resolve) => {
+        if (onizleme.complete && onizleme.naturalWidth > 0) return resolve();
+        onizleme.onload = resolve;
+      });
+
+      // 1) Eğer kullanıcı API Key girdiyse bulut AI ile analiz et
+      if (apiKey) {
+        try {
+          durumEl.className = 'text-[11px] text-sky-700 font-medium';
+          durumEl.textContent = '⏳ Yapay zekâ görseli analiz ediyor…';
+          const sonuc = await aiGorselKaloriHesapla(provider, apiKey, dataUrl, mimeType);
+          const el = document.getElementById('alinan');
+          el.value = Math.min(4000, Number(el.value) + sonuc.kcal);
+          durumEl.className = 'text-[11px] text-emerald-700 font-semibold';
+          durumEl.textContent = `✓ Algılanan: ${sonuc.ad} ≈ +${sonuc.kcal} kcal (Alınan kaloriye eklendi).`;
+          guncelle();
+          return;
+        } catch (err) {
+          // API hatası olursa otomatik olarak yerel AI'ye düş
+        }
       }
 
+      // 2) API Key yoksa: %100 Ücretsiz ve Cihaz İçi Yapay Zekâ (TensorFlow.js MobileNet)
       try {
         durumEl.className = 'text-[11px] text-sky-700 font-medium';
-        durumEl.textContent = '⏳ Yapay zekâ görseli analiz edip kalorisini hesaplıyor…';
-        const sonuc = await aiGorselKaloriHesapla(provider, apiKey, dataUrl, mimeType);
+        durumEl.textContent = mobilenetModel
+          ? '⏳ Görsel cihazında analiz ediliyor…'
+          : '⏳ Görsel tanıma yapay zekâsı yükleniyor (ilk seferde birkaç sn sürer)…';
+
+        const sonuc = await yerelAiKaloriTahminEt(onizleme);
         const el = document.getElementById('alinan');
         el.value = Math.min(4000, Number(el.value) + sonuc.kcal);
         durumEl.className = 'text-[11px] text-emerald-700 font-semibold';
-        durumEl.textContent = `✓ Algılanan: ${sonuc.ad} ≈ +${sonuc.kcal} kcal (Alınan kaloriye eklendi).`;
+        durumEl.textContent = `✓ Algılanan: ${sonuc.ad} ≈ +${sonuc.kcal} kcal (Tahmini · kaydırıcıdan düzenlenebilir).`;
         guncelle();
       } catch (err) {
         durumEl.className = 'text-[11px] text-rose-600 font-medium';
-        durumEl.textContent = 'Görsel analiz edilemedi. API Key veya internet bağlantısını kontrol edip tekrar dene.';
+        durumEl.textContent = 'Görsel analiz edilemedi. İnternet bağlantını kontrol edip tekrar dene.';
       }
     }
 
