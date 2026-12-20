@@ -3,98 +3,211 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>HELTYA — Kişisel Sağlık ve Yaşam Simülatörü</title>
+  <title>HELTYA 3D — İnteraktif Sağlık & Yaşam Stüdyosu</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#059669" />
+  <meta name="theme-color" content="#10b981" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <!-- API Key'siz Yerel Görsel Tanıma (TensorFlow.js + MobileNet) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
+  <!-- API Key'siz Barkod Okuyucu (Open Food Facts) -->
+  <script defer src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 88% 14%, rgba(56, 189, 248, 0.16) 0%, transparent 44%),
+        radial-gradient(circle at 52% 88%, rgba(139, 92, 246, 0.12) 0%, transparent 46%),
+        linear-gradient(160deg, #f5f9fc 0%, #eef5f9 50%, #f7f4fc 100%);
+      color: #0f172a;
+      padding-bottom: 98px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-display { font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif; }
+    @media (min-width: 1024px) { body { padding-bottom: 36px; } }
+
+    .clay-3d {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(246, 250, 255, 0.84) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 22px 46px -14px rgba(15, 23, 42, 0.11),
+        0 6px 16px -4px rgba(16, 185, 129, 0.08),
+        inset 0 2px 2px rgba(255, 255, 255, 1),
+        inset 0 -4px 10px rgba(148, 163, 184, 0.12);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+      transform-style: preserve-3d;
+    }
+    .clay-3d:hover {
+      box-shadow:
+        0 28px 56px -14px rgba(15, 23, 42, 0.15),
+        0 10px 24px -6px rgba(16, 185, 129, 0.15),
+        inset 0 2px 2px rgba(255, 255, 255, 1),
+        inset 0 -4px 10px rgba(148, 163, 184, 0.14);
+    }
+
+    .jelly-emerald {
+      background: linear-gradient(180deg, #34d399 0%, #10b981 48%, #059669 100%);
+      box-shadow: 0 5px 0 #047857, 0 14px 26px -8px rgba(16, 185, 129, 0.55), inset 0 2px 1px rgba(255,255,255,0.55);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .jelly-emerald:active { transform: translateY(4px); box-shadow: 0 1px 0 #047857, 0 4px 10px rgba(16,185,129,0.4); }
+
+    .jelly-sky {
+      background: linear-gradient(180deg, #38bdf8 0%, #0ea5e9 48%, #0284c7 100%);
+      box-shadow: 0 5px 0 #0369a1, 0 14px 26px -8px rgba(14, 165, 233, 0.5), inset 0 2px 1px rgba(255,255,255,0.55);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .jelly-sky:active { transform: translateY(4px); box-shadow: 0 1px 0 #0369a1; }
+
+    .jelly-violet {
+      background: linear-gradient(180deg, #a78bfa 0%, #8b5cf6 48%, #7c3aed 100%);
+      box-shadow: 0 5px 0 #5b21b6, 0 14px 26px -8px rgba(139, 92, 246, 0.5), inset 0 2px 1px rgba(255,255,255,0.55);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .jelly-violet:active { transform: translateY(4px); box-shadow: 0 1px 0 #5b21b6; }
+
+    .jelly-white {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 0 #cbd5e1, 0 10px 20px -8px rgba(15, 23, 42, 0.12), inset 0 2px 0 #ffffff;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .jelly-white:active { transform: translateY(3px); box-shadow: 0 1px 0 #cbd5e1; }
+
+    .input-clay {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      color: #0f172a;
+      box-shadow: inset 0 3px 6px rgba(15, 23, 42, 0.06), 0 1px 0 #ffffff;
+      transition: all 0.2s ease;
+    }
+    .input-clay:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: #10b981;
+      box-shadow: inset 0 2px 4px rgba(16, 185, 129, 0.08), 0 0 0 4px rgba(16, 185, 129, 0.15);
+    }
+
+    .brand-3d {
+      background: linear-gradient(145deg, #34d399 0%, #059669 65%, #047857 100%);
+      box-shadow: 0 5px 0 #065f46, 0 12px 24px -6px rgba(16, 185, 129, 0.55), inset 0 2px 2px rgba(255,255,255,0.6);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .brand-3d:hover { transform: perspective(300px) rotateY(-18deg) rotateX(10deg) scale(1.06); }
+
+    .hud-chip {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.14), inset 0 1px 0 #fff;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .nav-active { color: #059669; font-weight: 700; }
+
     @media print {
       .no-print { display: none !important; }
       body { background: #ffffff !important; padding-bottom: 0 !important; }
-      .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+      .clay-3d, .print-card {
+        background: #ffffff !important;
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        transform: none !important;
+        break-inside: avoid;
+      }
       .tab-panel { display: block !important; margin-bottom: 16px; }
     }
-    .pulse-ring { box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.55); transition: box-shadow 0.4s ease; }
-    .nav-active { color: #059669; font-weight: 700; }
-    body { padding-bottom: 84px; }
-    @media (min-width: 1024px) { body { padding-bottom: 24px; } }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased">
+<body class="antialiased">
 
   <!-- Canlı Kamera Modalı -->
-  <div id="kameraModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
-      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200">
-        <h3 class="text-sm font-bold text-slate-900">📷 Canlı Kamera — Öğün Fotoğrafı</h3>
-        <button onclick="kameraKapat()" class="text-slate-400 hover:text-slate-600 text-sm font-bold px-2 py-1">✕</button>
+  <div id="kameraModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-md flex items-center justify-center p-4 no-print">
+    <div class="clay-3d rounded-3xl max-w-md w-full overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200/80">
+        <h3 class="text-sm font-bold text-slate-900">📷 Canlı AI Kamera — Öğün & Ürün</h3>
+        <button type="button" onclick="kameraKapat()" class="text-slate-400 hover:text-slate-700 text-sm font-bold px-2 py-1">✕</button>
       </div>
       <div class="p-4 space-y-3">
-        <div class="relative rounded-xl overflow-hidden bg-slate-900 aspect-video flex items-center justify-center">
-          <video id="kameraVideo" autoplay playsinline class="w-full h-full object-cover"></video>
+        <div class="relative rounded-2xl overflow-hidden bg-slate-900 aspect-video flex items-center justify-center shadow-inner">
+          <video id="kameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
           <canvas id="kameraCanvas" class="hidden"></canvas>
+          <div class="pointer-events-none absolute inset-4 border-2 border-emerald-400/70 rounded-xl"></div>
         </div>
-        <div class="flex gap-2">
-          <button type="button" onclick="fotoCek()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">📸 Fotoğrafı Çek</button>
-          <button type="button" onclick="kameraKapat()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Vazgeç</button>
+        <p id="kameraModalDurum" class="text-[11px] text-slate-500 text-center">Ürünü veya tabağı çerçeveye alıp fotoğrafı çek.</p>
+        <div class="flex gap-2.5">
+          <button id="fotoCekBtn" type="button" onclick="fotoCek()" class="flex-1 py-2.5 rounded-2xl jelly-emerald text-white text-xs font-bold">📸 Fotoğrafı Çek</button>
+          <button type="button" onclick="kameraKapat()" class="px-4 py-2.5 rounded-2xl jelly-white text-slate-700 text-xs font-bold">Vazgeç</button>
         </div>
       </div>
     </div>
   </div>
 
   <!-- Barkod Okuyucu Modalı -->
-  <div id="barkodModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
-      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200">
+  <div id="barkodModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-md flex items-center justify-center p-4 no-print">
+    <div class="clay-3d rounded-3xl max-w-md w-full overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200/80">
         <h3 class="text-sm font-bold text-slate-900">🏷️ Barkod Okut — Paketli Ürün</h3>
-        <button onclick="barkodKapat()" class="text-slate-400 hover:text-slate-600 text-sm font-bold px-2 py-1">✕</button>
+        <button type="button" onclick="barkodKapat()" class="text-slate-400 hover:text-slate-700 text-sm font-bold px-2 py-1">✕</button>
       </div>
       <div class="p-4 space-y-3">
-        <div id="barkodReader" class="rounded-xl overflow-hidden bg-slate-100 min-h-[220px]"></div>
+        <div id="barkodReader" class="rounded-2xl overflow-hidden bg-slate-900 min-h-[240px] border border-slate-200"></div>
         <p id="barkodDurum" class="text-[11px] text-slate-600 text-center">Ürünün arkasındaki barkodu kameraya yaklaştır.</p>
-        <button type="button" onclick="barkodKapat()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Vazgeç</button>
+        <div class="flex gap-2">
+          <input id="manuelBarkodInput" type="text" inputmode="numeric" onkeydown="if(event.key==='Enter'){event.preventDefault();manuelBarkodAra();}" placeholder="Veya barkod no yaz (ör. 8690504...)" class="flex-1 text-[11px] px-3 py-2 rounded-2xl input-clay" />
+          <button type="button" onclick="manuelBarkodAra()" class="px-3.5 py-2 rounded-2xl jelly-emerald text-white text-[11px] font-bold">Bul</button>
+        </div>
+        <div class="flex gap-2.5">
+          <button type="button" onclick="barkodYenidenBaslat()" class="flex-1 py-2.5 rounded-2xl jelly-violet text-white text-xs font-bold">🔄 Kamerayı Yenile</button>
+          <button type="button" onclick="barkodKapat()" class="px-4 py-2.5 rounded-2xl jelly-white text-slate-700 text-xs font-bold">Vazgeç</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Baskısız Bildirim Toast -->
-  <div id="bildirimToast" class="hidden fixed top-4 right-4 left-4 sm:left-auto z-50 sm:max-w-xs w-auto bg-white border border-emerald-200 shadow-lg rounded-2xl p-3.5 flex items-start gap-3 no-print">
-    <div class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shrink-0 text-sm">H</div>
+  <!-- Baskısız Hatırlatma Toast -->
+  <div id="bildirimToast" class="hidden fixed top-4 right-4 left-4 sm:left-auto z-50 sm:max-w-xs w-auto clay-3d border-emerald-200 rounded-3xl p-3.5 flex items-start gap-3 no-print">
+    <div class="w-9 h-9 rounded-2xl brand-3d text-white font-bold flex items-center justify-center shrink-0 text-sm">H</div>
     <div class="flex-1">
-      <p class="text-[11px] font-bold text-slate-900">HELTYA Hatırlatma <span class="text-slate-400 font-normal">· Baskısız</span></p>
+      <p id="bildirimBaslik" class="text-[11px] font-bold text-slate-900">HELTYA Günlük Ritim <span class="text-slate-400 font-normal">· Baskısız</span></p>
       <p id="bildirimIcerik" class="text-xs text-slate-600 mt-0.5 leading-snug"></p>
     </div>
-    <button onclick="document.getElementById('bildirimToast').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 text-xs font-bold">✕</button>
+    <button type="button" onclick="document.getElementById('bildirimToast').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-xs font-bold">✕</button>
   </div>
 
-  <!-- Üst Başlık -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+  <!-- Üst Başlık (Bildirim çanı yok) -->
+  <header class="sticky top-0 z-30 backdrop-blur-xl bg-white/75 border-b border-white/90 shadow-[0_8px_28px_-12px_rgba(15,23,42,0.08)] no-print">
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center shadow-sm">H</div>
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl brand-3d text-white font-display font-bold text-lg flex items-center justify-center">H</div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
-            HELTYA <span class="text-emerald-600 font-medium text-xs sm:text-sm">| Yaşam Simülatörü</span>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight tracking-tight flex items-center gap-2">
+            HELTYA
+            <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500 text-white font-bold shadow-sm">3D STUDIO</span>
           </h1>
-          <p class="text-[11px] text-slate-500">SKA 3 · Baskısız, Deterministik & AI Destekli</p>
+          <p class="text-[11px] text-slate-500 font-medium">SKA 3 · Baskısız, Deterministik & AI Destekli Simülatör</p>
         </div>
       </div>
 
-      <nav class="hidden lg:flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-medium">
-        <button type="button" onclick="sekmeDegistir('ozet')" data-tab="ozet" class="tab-btn px-3.5 py-1.5 rounded-lg bg-white text-emerald-700 shadow-sm">📊 Özet</button>
-        <button type="button" onclick="sekmeDegistir('ogun')" data-tab="ogun" class="tab-btn px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">🍽️ Öğün & Kayıt</button>
-        <button type="button" onclick="sekmeDegistir('ai')" data-tab="ai" class="tab-btn px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">🤖 AI Koç</button>
-        <button type="button" onclick="sekmeDegistir('rapor')" data-tab="rapor" class="tab-btn px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900">📄 Rapor & Bilim</button>
+      <nav class="hidden lg:flex items-center gap-1.5 bg-slate-100/90 border border-white p-1.5 rounded-2xl text-xs shadow-inner">
+        <button type="button" onclick="sekmeDegistir('ozet')" data-tab="ozet" class="tab-btn px-4 py-2 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 text-white shadow-[0_4px_0_#047857,0_10px_20px_-6px_rgba(16,185,129,0.5)] font-bold transition">📊 Özet</button>
+        <button type="button" onclick="sekmeDegistir('ogun')" data-tab="ogun" class="tab-btn px-4 py-2 rounded-2xl text-slate-600 hover:text-slate-900 hover:bg-white/80 font-semibold transition">🍽️ Öğün & Kayıt</button>
+        <button type="button" onclick="sekmeDegistir('ai')" data-tab="ai" class="tab-btn px-4 py-2 rounded-2xl text-slate-600 hover:text-slate-900 hover:bg-white/80 font-semibold transition">🤖 AI Koç</button>
+        <button type="button" onclick="sekmeDegistir('rapor')" data-tab="rapor" class="tab-btn px-4 py-2 rounded-2xl text-slate-600 hover:text-slate-900 hover:bg-white/80 font-semibold transition">📄 Rapor & Bilim</button>
       </nav>
 
-      <div class="flex items-center gap-1.5">
-        <button type="button" onclick="bildirimGoster()" class="px-2.5 py-1.5 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-semibold transition">🔔 Bildirim</button>
-        <button type="button" onclick="window.print()" class="hidden sm:inline-flex px-3 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold transition">PDF Al</button>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="window.print()" class="hidden sm:inline-flex px-4 py-2 rounded-2xl jelly-white text-slate-800 text-[11px] font-bold">🖨️ PDF Al</button>
       </div>
     </div>
   </header>
@@ -106,240 +219,394 @@
       <p class="text-xs text-slate-600 mt-0.5">Bu çıktı tıbbi teşhis veya reçete değildir.</p>
     </div>
 
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-2 no-print">
-      <span class="text-xs font-semibold text-slate-700 pl-1">Hızlı Demo Senaryosu:</span>
-      <div class="flex flex-wrap gap-1.5 text-[11px]">
-        <button type="button" onclick="senaryoYukle('yuksek')" class="py-1.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold transition">Yüksek Risk</button>
-        <button type="button" onclick="senaryoYukle('dongu')" class="py-1.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-semibold transition">Kısıtlama Döngü</button>
-        <button type="button" onclick="senaryoYukle('dengeli')" class="py-1.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold transition">Dengeli Rutin</button>
+    <!-- Duolingo Tarzı Günlük 3x Hatırlatma İzni -->
+    <div id="duoHatirlatmaBar" class="hidden clay-3d rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3 border-emerald-200 no-print">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl brand-3d text-white font-bold flex items-center justify-center shrink-0 text-sm">H</div>
+        <div>
+          <p class="text-xs font-bold text-slate-900">Günde 3 Kez Baskısız Hatırlatma (10:00 · 15:00 · 20:30)</p>
+          <p class="text-[11px] text-slate-600 mt-0.5">Suçluluk hissettirmeden gün içinde 3 nazik uyarı ile ritmini korumana yardımcı olalım.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-[11px] font-bold">
+        <button type="button" onclick="duoHatirlatmaAc()" class="px-4 py-2 rounded-2xl jelly-emerald text-white">Hatırlatmaları Aç</button>
+        <button type="button" onclick="duoHatirlatmaKapat()" class="px-3.5 py-2 rounded-2xl jelly-white text-slate-700">Şimdi Değil</button>
+      </div>
+    </div>
+
+    <!-- Hızlı Kontrol & İsteğe Bağlı Demo Barı -->
+    <div class="clay-3d rounded-3xl p-3 flex flex-wrap items-center justify-between gap-2 no-print">
+      <span class="text-xs font-bold text-slate-700 pl-2">⚡ İsteğe Bağlı Demo & Sıfırlama:</span>
+      <div class="flex flex-wrap gap-2 text-[11px]">
+        <button type="button" onclick="senaryoYukle('yuksek')" class="py-1.5 px-3.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold shadow-sm transition">Yüksek Risk</button>
+        <button type="button" onclick="senaryoYukle('dongu')" class="py-1.5 px-3.5 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold shadow-sm transition">Kısıtlama Döngü</button>
+        <button type="button" onclick="senaryoYukle('dengeli')" class="py-1.5 px-3.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold shadow-sm transition">Dengeli Rutin</button>
+        <button type="button" onclick="verileriSifirla()" class="py-1.5 px-3.5 rounded-2xl jelly-white text-slate-800 font-bold">🧹 Sıfırla (0)</button>
       </div>
     </div>
 
     <!-- SEKME 1: ÖZET -->
-    <section id="tab-ozet" class="tab-panel space-y-4">
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm print-card">
-          <p class="text-[11px] text-slate-500">Enerji Dengesi</p>
-          <p id="netKaloriVal" class="text-xl font-bold text-rose-600 mt-1">+500 kcal</p>
-          <p id="netKaloriEtiket" class="text-[10px] text-slate-500">Alınan − Harcama</p>
-        </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm print-card">
-          <p class="text-[11px] text-slate-500">Davranış Risk Skoru</p>
-          <p id="riskSkorVal" class="text-xl font-bold text-amber-600 mt-1">82 / 100</p>
-          <p id="riskSeviye" class="text-[10px] text-slate-500">Yüksek Örüntü</p>
-        </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm print-card">
-          <p class="text-[11px] text-slate-500">BMI (Yetişkin Ref.)</p>
-          <p id="kpiBmi" class="text-xl font-bold text-emerald-700 mt-1">23.0</p>
-          <p id="kpiBmiEtiket" class="text-[10px] text-emerald-600">Normal Aralık</p>
-        </div>
-        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm print-card">
-          <p class="text-[11px] text-slate-500">Uyku / Stres</p>
-          <p class="text-xl font-bold text-slate-800 mt-1"><span id="kpiUyku">5.5</span>s / <span id="kpiStres">8</span></p>
-          <p class="text-[10px] text-slate-500">Kullanıcı beyanı</p>
-        </div>
-      </div>
+    <section id="tab-ozet" class="tab-panel space-y-5">
 
-      <div id="uyariKart" class="rounded-2xl border border-rose-200 bg-rose-50 p-4 print-card">
-        <div class="flex items-start gap-3">
-          <div class="w-8 h-8 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center font-bold shrink-0">!</div>
-          <div class="w-full">
-            <h3 id="uyariBaslik" class="text-sm font-bold text-rose-900">Tekrarlayan Davranış Örüntüleri Tespit Edildi (Tanı Değildir)</h3>
-            <div id="oruntuRozetler" class="flex flex-wrap gap-1.5 mt-2"></div>
-            <p id="uyariMetin" class="text-xs text-rose-800 mt-2 leading-relaxed"></p>
+      <!-- THREE.JS 3D HERO SAHNESİ -->
+      <div class="clay-3d rounded-[2rem] p-5 sm:p-7 overflow-hidden no-print">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-5 relative">
+            <div class="relative rounded-3xl bg-gradient-to-br from-emerald-50/90 via-sky-50/70 to-violet-50/90 border border-white shadow-inner overflow-hidden h-[270px] sm:h-[300px]">
+              <div id="threeHeroStage" class="w-full h-full"></div>
+              <div class="pointer-events-none absolute top-3 left-3 hud-chip px-3 py-1.5 rounded-2xl flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="text-[10px] font-bold text-slate-700">360° Sürükle & Döndür</span>
+              </div>
+              <div class="pointer-events-none absolute bottom-3 left-3 hud-chip px-3 py-1.5 rounded-2xl">
+                <p class="text-[9px] uppercase tracking-wider text-slate-400 font-bold">Canlı Risk</p>
+                <p class="text-xs font-extrabold text-slate-900 tabular-nums"><span id="orbRiskNum">0/100</span> · <span id="orbRiskLabel" class="text-emerald-600">Düşük Örüntü</span></p>
+              </div>
+              <div class="pointer-events-none absolute bottom-3 right-3 hud-chip px-3 py-1.5 rounded-2xl text-right">
+                <p id="orbKcalVal" class="text-xs font-extrabold text-emerald-700 tabular-nums">0 kcal</p>
+                <p id="orbBmiVal" class="text-[10px] font-bold text-slate-500 tabular-nums">BMI —</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 space-y-4">
+            <div id="hero3dStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold shadow-sm">
+              ✦ Canlı 3D Biyo-Davranışsal İkiz · WebGL
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-display font-bold text-slate-900 leading-tight tracking-tight">
+              Tartının ötesinde: <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-sky-600 to-violet-600">enerji, stres ve beslenme ritmin</span> gerçek 3D çekirdekte.
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Her açılışta verilerin sıfırdan başlar. Sol taraftaki 3D biyo-heykel risk ve enerji dengene göre canlı renk değiştirir. Kendi ölçümlerini elle gir, <strong>API Key gerekmeden</strong> kamerayla yemek/meyve tarat veya paketli üründe barkod okut.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-1">
+              <button type="button" onclick="sekmeDegistir('ogun')" class="px-5 py-3 rounded-2xl jelly-emerald text-white text-xs font-bold">🍽️ Veri Gir & Ürün Tarat</button>
+              <button type="button" onclick="sekmeDegistir('ogun'); setTimeout(kameraAc, 120);" class="px-5 py-3 rounded-2xl jelly-sky text-white text-xs font-bold">📷 AI Kamera Aç</button>
+              <button type="button" onclick="sekmeDegistir('ai')" class="px-4 py-3 rounded-2xl jelly-white text-slate-800 text-xs font-bold">🤖 3 Rollü AI Koç</button>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 print-card">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-sm font-semibold text-slate-800">Günlük Enerji & Risk Dengesi</h3>
-            <span class="text-[10px] text-slate-400">Anlık</span>
+      <!-- KPI Kartları -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div data-tilt class="clay-3d rounded-3xl p-4 print-card">
+          <div class="flex items-center justify-between">
+            <p class="text-[11px] font-semibold text-slate-500">Enerji Dengesi</p>
+            <span class="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs shadow-inner">⚡</span>
+          </div>
+          <p id="netKaloriVal" class="text-2xl font-extrabold text-emerald-600 mt-1 tabular-nums">0 kcal</p>
+          <p id="netKaloriEtiket" class="text-[10px] text-slate-500 mt-0.5 font-medium">Alınan − Harcama</p>
+        </div>
+        <div data-tilt class="clay-3d rounded-3xl p-4 print-card">
+          <div class="flex items-center justify-between">
+            <p class="text-[11px] font-semibold text-slate-500">Davranış Risk Skoru</p>
+            <span class="w-7 h-7 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xs shadow-inner">🧭</span>
+          </div>
+          <p id="riskSkorVal" class="text-2xl font-extrabold text-amber-600 mt-1 tabular-nums">0 / 100</p>
+          <p id="riskSeviye" class="text-[10px] text-slate-500 mt-0.5 font-medium">Düşük Örüntü</p>
+        </div>
+        <div data-tilt class="clay-3d rounded-3xl p-4 print-card">
+          <div class="flex items-center justify-between">
+            <p class="text-[11px] font-semibold text-slate-500">BMI (Yetişkin Ref.)</p>
+            <span class="w-7 h-7 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-xs shadow-inner">📐</span>
+          </div>
+          <p id="kpiBmi" class="text-2xl font-extrabold text-sky-700 mt-1 tabular-nums">—</p>
+          <p id="kpiBmiEtiket" class="text-[10px] text-sky-700/80 mt-0.5 font-medium">Kilo ve boy girin</p>
+        </div>
+        <div data-tilt class="clay-3d rounded-3xl p-4 print-card">
+          <div class="flex items-center justify-between">
+            <p class="text-[11px] font-semibold text-slate-500">Uyku / Stres</p>
+            <span class="w-7 h-7 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center text-xs shadow-inner">🌙</span>
+          </div>
+          <p class="text-2xl font-extrabold text-slate-800 mt-1 tabular-nums"><span id="kpiUyku">0</span>s / <span id="kpiStres">0</span></p>
+          <p class="text-[10px] text-slate-500 mt-0.5 font-medium">Manuel beyan</p>
+        </div>
+      </div>
+
+      <!-- Örüntü Uyarı Kartı -->
+      <div id="uyariKart" class="clay-3d rounded-3xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/60 p-5 print-card">
+        <div class="flex items-start gap-3.5">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center justify-center font-bold shrink-0 shadow-inner">✦</div>
+          <div class="w-full">
+            <h3 id="uyariBaslik" class="text-sm font-bold text-emerald-950">Belirgin Risk Örüntüsü Gözlemlenmedi</h3>
+            <div id="oruntuRozetler" class="flex flex-wrap gap-1.5 mt-2"></div>
+            <p id="uyariMetin" class="text-xs text-slate-600 mt-2 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grafik Kartları -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div data-tilt class="clay-3d rounded-3xl p-5 print-card">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-900">Günlük Enerji & Risk Dengesi</h3>
+            <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold">Anlık</span>
           </div>
           <div class="h-52 relative"><canvas id="healthChart"></canvas></div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 print-card">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-sm font-semibold text-slate-800">14 Günlük Zaman Serisi Trendi</h3>
-            <span class="text-[10px] bg-sky-50 text-sky-700 px-2 py-0.5 rounded-full font-medium">Simülasyon</span>
+        <div data-tilt class="clay-3d rounded-3xl p-5 print-card">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-900">14 Günlük Zaman Serisi Trendi</h3>
+            <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 font-bold">Simülasyon</span>
           </div>
           <div class="h-52 relative"><canvas id="trendChart"></canvas></div>
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 no-print">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+      <!-- Baskısız Hareket Hedefi -->
+      <div data-tilt class="clay-3d rounded-3xl p-5 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <h3 class="text-sm font-semibold text-slate-800">Günlük Baskısız Hareket Hedefi</h3>
-            <p id="egzersizOneri" class="text-xs text-emerald-700 font-medium mt-0.5">20 dk Hafif Tempolu Yürüyüş & Esneme</p>
+            <h3 class="text-sm font-bold text-slate-900">Günlük Baskısız Hareket Hedefi</h3>
+            <p id="egzersizOneri" class="text-xs text-emerald-700 font-semibold mt-0.5">20 dk Hafif Tempolu Yürüyüş & Esneme</p>
           </div>
-          <a href="https://www.nike.com/ntc-app" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 hover:text-sky-800 bg-sky-50 border border-sky-200 px-3 py-1.5 rounded-lg">Nike Training Club ↗</a>
+          <a href="https://www.nike.com/ntc-app" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 hover:text-sky-900 bg-sky-50 border border-sky-200 px-3.5 py-2 rounded-2xl shadow-sm transition">Nike Training Club ↗</a>
         </div>
-        <div class="grid grid-cols-3 gap-2 mt-3">
-          <button type="button" onclick="gorevDurum('yaptim')" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">Yaptım</button>
-          <button type="button" onclick="gorevDurum('ertele')" class="py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-semibold transition">Ertele</button>
-          <button type="button" onclick="gorevDurum('yapmadim')" class="py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Yapmadım</button>
+        <div class="grid grid-cols-3 gap-3 mt-3">
+          <button type="button" onclick="gorevDurum('yaptim')" class="py-2.5 rounded-2xl jelly-emerald text-white text-xs font-bold">Yaptım</button>
+          <button type="button" onclick="gorevDurum('ertele')" class="py-2.5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-200 text-xs font-bold shadow-sm transition">Ertele</button>
+          <button type="button" onclick="gorevDurum('yapmadim')" class="py-2.5 rounded-2xl jelly-white text-slate-700 text-xs font-bold">Yapmadım</button>
         </div>
-        <div id="motiveMesaj" class="hidden text-xs rounded-xl px-3 py-2 font-medium mt-2.5"></div>
+        <div id="motiveMesaj" class="hidden text-xs rounded-2xl px-3.5 py-2.5 font-semibold mt-3"></div>
       </div>
     </section>
 
     <!-- SEKME 2: ÖĞÜN & KAYIT -->
-    <section id="tab-ogun" class="tab-panel hidden grid grid-cols-1 md:grid-cols-2 gap-4 no-print">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+    <section id="tab-ogun" class="tab-panel hidden grid grid-cols-1 md:grid-cols-2 gap-5 no-print">
+      <div class="clay-3d rounded-3xl p-5 space-y-4">
         <div class="flex items-center justify-between">
-          <h2 class="font-semibold text-slate-900 text-sm">Fiziksel Ölçüm (Simülasyon)</h2>
-          <span class="text-[10px] bg-sky-50 text-sky-700 border border-sky-200 px-2 py-0.5 rounded-full font-medium">Yetişkin Ref.</span>
+          <h2 class="font-bold text-slate-900 text-sm">Fiziksel Ölçüm (Manuel Giriş)</h2>
+          <span class="text-[10px] bg-emerald-100 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full font-bold">Elle Giriş</span>
         </div>
         <div class="space-y-3">
-          <div>
-            <div class="flex justify-between text-xs mb-1"><label for="kilo" class="text-slate-600">Kilo (kg)</label><span id="kiloVal" class="font-semibold text-slate-900">68 kg</span></div>
-            <input id="kilo" type="range" min="40" max="140" value="68" class="w-full accent-emerald-600" />
-          </div>
-          <div>
-            <div class="flex justify-between text-xs mb-1"><label for="boy" class="text-slate-600">Boy (cm)</label><span id="boyVal" class="font-semibold text-slate-900">172 cm</span></div>
-            <input id="boy" type="range" min="140" max="210" value="172" class="w-full accent-emerald-600" />
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
-              <p class="text-[11px] text-slate-500">BMI (Tahmini)</p>
-              <p id="bmiVal" class="text-lg font-bold text-emerald-700">23.0</p>
-              <p id="bmiDurum" class="text-[10px] text-emerald-600 font-medium">Normal Aralık</p>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <div class="flex justify-between text-xs mb-1"><label for="kilo" class="text-slate-500 font-semibold">Kilo (kg)</label><span id="kiloVal" class="font-bold text-slate-900 tabular-nums">0 kg</span></div>
+              <input id="kilo" type="number" min="0" max="250" step="0.1" value="" placeholder="ör. 70" class="w-full text-xs px-3 py-2.5 rounded-2xl input-clay" />
             </div>
-            <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
-              <p class="text-[11px] text-slate-500">Yağ % / Kas kg</p>
-              <p class="text-xs font-semibold text-slate-800"><span id="yagVal">21</span>% / <span id="kasVal">49</span> kg</p>
-              <div class="flex gap-1 mt-1.5">
-                <input id="yag" type="range" min="8" max="45" value="21" class="w-1/2 accent-sky-600" />
-                <input id="kas" type="range" min="25" max="80" value="49" class="w-1/2 accent-sky-600" />
+            <div>
+              <div class="flex justify-between text-xs mb-1"><label for="boy" class="text-slate-500 font-semibold">Boy (cm)</label><span id="boyVal" class="font-bold text-slate-900 tabular-nums">0 cm</span></div>
+              <input id="boy" type="number" min="0" max="230" step="1" value="" placeholder="ör. 175" class="w-full text-xs px-3 py-2.5 rounded-2xl input-clay" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-slate-50/90 rounded-2xl p-3 border border-slate-200/80 shadow-inner">
+              <p class="text-[11px] text-slate-500 font-semibold">BMI (Tahmini)</p>
+              <p id="bmiVal" class="text-xl font-extrabold text-sky-700 tabular-nums">—</p>
+              <p id="bmiDurum" class="text-[10px] text-slate-500 font-medium">Kilo ve boy girin</p>
+            </div>
+            <div class="bg-slate-50/90 rounded-2xl p-3 border border-slate-200/80 shadow-inner">
+              <p class="text-[11px] text-slate-500 font-semibold">Yağ % / Kas kg</p>
+              <p class="text-[11px] font-bold text-slate-800 tabular-nums"><span id="yagVal">0</span>% / <span id="kasVal">0</span> kg</p>
+              <div class="grid grid-cols-2 gap-1.5 mt-1.5">
+                <input id="yag" type="number" min="0" max="60" step="0.5" value="" placeholder="Yağ %" class="w-full text-[11px] px-2 py-1 rounded-xl input-clay" />
+                <input id="kas" type="number" min="0" max="120" step="0.5" value="" placeholder="Kas kg" class="w-full text-[11px] px-2 py-1 rounded-xl input-clay" />
               </div>
             </div>
           </div>
         </div>
-        <hr class="border-slate-100" />
+        <hr class="border-slate-200/70" />
         <div class="space-y-3">
-          <h3 class="font-semibold text-slate-900 text-xs">Enerji Dengesi & Öğün Okutma</h3>
-          <div>
-            <div class="flex justify-between text-xs mb-1"><label for="alinan" class="text-slate-600">Alınan Kalori</label><span id="alinanVal" class="font-semibold text-slate-900">2.450 kcal</span></div>
-            <input id="alinan" type="range" min="900" max="4000" step="50" value="2450" class="w-full accent-emerald-600" />
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 text-xs">Enerji Dengesi & Öğün Okutma (API Key Gerekmez)</h3>
+            <button type="button" onclick="taramaSifirla(true)" class="text-[11px] text-emerald-700 hover:underline font-semibold">🔄 Yeni Tarama</button>
           </div>
-          <div>
-            <div class="flex justify-between text-xs mb-1"><label for="harcama" class="text-slate-600">Tahmini Harcama</label><span id="harcamaVal" class="font-semibold text-slate-900">1.950 kcal</span></div>
-            <input id="harcama" type="range" min="1200" max="3500" step="50" value="1950" class="w-full accent-sky-600" />
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <div class="flex justify-between text-xs mb-1"><label for="alinan" class="text-slate-500 font-semibold">Alınan Kalori</label><span id="alinanVal" class="font-bold text-emerald-700 tabular-nums">0 kcal</span></div>
+              <input id="alinan" type="number" min="0" max="8000" step="10" value="" placeholder="0" class="w-full text-xs px-3 py-2.5 rounded-2xl input-clay" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1"><label for="harcama" class="text-slate-500 font-semibold">Hedef Harcama</label><span id="harcamaVal" class="font-bold text-sky-700 tabular-nums">0 kcal</span></div>
+              <input id="harcama" type="number" min="0" max="6000" step="50" value="" placeholder="ör. 2000" class="w-full text-xs px-3 py-2.5 rounded-2xl input-clay" />
+            </div>
           </div>
-          <div class="grid grid-cols-3 gap-2 pt-1">
-            <button type="button" onclick="barkodAc()" class="text-center text-[11px] bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 py-2.5 px-1.5 rounded-xl font-semibold transition">🏷️ Barkod Okut</button>
-            <button type="button" onclick="kameraAc()" class="text-center text-[11px] bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 py-2.5 px-1.5 rounded-xl font-semibold transition">📷 Foto Çek</button>
-            <label class="text-center text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 py-2.5 px-1.5 rounded-xl cursor-pointer font-semibold transition">
+
+          <div class="grid grid-cols-3 gap-2.5 pt-1">
+            <button type="button" onclick="barkodAc()" class="text-center text-[11px] jelly-violet text-white py-3 px-1.5 rounded-2xl font-bold">🏷️ Barkod</button>
+            <button type="button" onclick="kameraAc()" class="text-center text-[11px] jelly-sky text-white py-3 px-1.5 rounded-2xl font-bold">📷 AI Foto</button>
+            <label class="text-center text-[11px] jelly-white text-slate-800 py-3 px-1.5 rounded-2xl cursor-pointer font-bold">
               🖼️ Galeri
               <input id="galeriInput" type="file" accept="image/*" class="hidden" />
             </label>
           </div>
+          <p class="text-[10px] text-slate-500 leading-snug">
+            Açık yemek, meyve ve içeceklerde <strong>AI Foto</strong> (cihaz içi MobileNet); paketli market ürünlerinde <strong>Barkod</strong> (Open Food Facts) API anahtarı olmadan çalışır.
+          </p>
           <input id="yedekKameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
-          <button id="ornekYemekBtn" type="button" class="w-full text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 py-2 px-2 rounded-xl font-medium transition">+ Örnek Öğün Ekle (+380 kcal)</button>
-          <p id="fotoDurum" class="text-[11px] text-slate-600 font-medium"></p>
-          <img id="fotoOnizleme" class="hidden w-full h-36 object-cover rounded-xl border border-slate-200" alt="Eklenen öğün" />
+
+          <div class="flex gap-2">
+            <input id="urunAramaInput" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault();urunInternetAra();}" placeholder="🔍 Marka/ürün ara (ör. Maximus, Canga, Ayran)" class="flex-1 text-[11px] px-3.5 py-2.5 rounded-2xl input-clay" />
+            <button type="button" onclick="urunInternetAra()" class="px-4 py-2.5 rounded-2xl jelly-emerald text-white text-[11px] font-bold">Ara</button>
+          </div>
+          <div id="urunAramaSonuc" class="hidden rounded-2xl bg-white border border-slate-200 p-3 space-y-2 text-[11px] shadow-sm"></div>
+
+          <button id="ornekYemekBtn" type="button" class="w-full text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 py-2.5 px-2 rounded-2xl font-bold shadow-sm transition">+ Örnek Öğün Ekle (+380 kcal)</button>
+
+          <p id="fotoDurum" class="text-[11px] text-slate-600 font-semibold"></p>
+
+          <!-- AI Foto Onay & Porsiyon Seçim Kartı -->
+          <div id="aiOnayKutu" class="hidden rounded-2xl bg-gradient-to-br from-sky-50 to-white border border-sky-200 p-3.5 space-y-2.5 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[11px] font-bold text-sky-900">🤖 Hangisi? (Onaylamadan eklenmez)</p>
+              <div class="flex items-center gap-1 text-[10px] font-bold">
+                <button type="button" onclick="porsiyonCarpanSec(0.5, this)" class="porsiyon-btn px-2 py-0.5 rounded-lg bg-white border border-sky-200 text-slate-600">0.5x</button>
+                <button type="button" onclick="porsiyonCarpanSec(1, this)" class="porsiyon-btn px-2 py-0.5 rounded-lg bg-sky-600 text-white">1x</button>
+                <button type="button" onclick="porsiyonCarpanSec(1.5, this)" class="porsiyon-btn px-2 py-0.5 rounded-lg bg-white border border-sky-200 text-slate-600">1.5x</button>
+              </div>
+            </div>
+            <div id="aiAdayListesi" class="space-y-1.5"></div>
+            <button type="button" onclick="document.getElementById('aiOnayKutu').classList.add('hidden'); basarisizTaramaGoster('Sorun değil — aşağıdan kategoriyi kendin seçebilir veya barkod okutabilirsin.');" class="w-full py-1.5 rounded-xl jelly-white text-slate-700 text-[10px] font-bold">Hiçbiri değil, kendim seçeyim</button>
+          </div>
+
+          <div id="tekrarDeneKutu" class="hidden rounded-2xl bg-gradient-to-br from-amber-50 to-white border border-amber-200 p-3.5 space-y-2.5 shadow-sm">
+            <p id="tekrarDeneMesaj" class="text-[11px] text-amber-950 font-bold">Fotoğraf net seçilemedi — bunlardan biri mi acaba?</p>
+            <div class="space-y-1.5">
+              <p class="text-[10px] font-bold text-amber-800 uppercase tracking-wide">Kategori Seç (Tek Dokunuşla Ekle):</p>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="kategoriAc('icecek')" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-50 text-slate-700 border border-amber-200 text-[10px] font-bold shadow-sm">💧 Su & İçecek</button>
+                <button type="button" onclick="kategoriAc('atistirmalik')" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-amber-50 text-slate-700 border border-amber-200 text-[10px] font-bold shadow-sm">🍫 Çikolata & Atıştırmalık</button>
+                <button type="button" onclick="kategoriAc('evyemegi')" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-amber-50 text-slate-700 border border-amber-200 text-[10px] font-bold shadow-sm">🍛 Ev Yemeği</button>
+                <button type="button" onclick="kategoriAc('kahvalti')" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-amber-50 text-slate-700 border border-amber-200 text-[10px] font-bold shadow-sm">🥪 Kahvaltı & Tost</button>
+                <button type="button" onclick="kategoriAc('fastfood')" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-amber-50 text-slate-700 border border-amber-200 text-[10px] font-bold shadow-sm">🍔 Fast Food</button>
+                <button type="button" onclick="kategoriAc('meyve')" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-50 text-slate-700 border border-amber-200 text-[10px] font-bold shadow-sm">🥗 Meyve & Salata</button>
+              </div>
+              <div id="kategoriAltSecenekler" class="hidden pt-2 flex flex-wrap gap-1.5 border-t border-amber-200/80"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <button type="button" onclick="kameraAc()" class="py-2 rounded-xl jelly-sky text-white text-[11px] font-bold">📷 Tekrar Foto Çek</button>
+              <button type="button" onclick="barkodAc()" class="py-2 rounded-xl jelly-violet text-white text-[11px] font-bold">🏷️ Barkod Okut</button>
+            </div>
+          </div>
+
+          <img id="fotoOnizleme" class="hidden w-full h-36 object-cover rounded-2xl border border-white shadow-md" alt="Eklenen öğün" />
+
+          <div id="ogunListesiKutu" class="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-3.5 space-y-2 shadow-inner">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold text-slate-900">📋 Bugün Eklenen Öğünler</span>
+              <span id="tarananToplamEtiket" class="font-bold text-emerald-700 tabular-nums">0 öğün · +0 kcal</span>
+            </div>
+            <div id="ogunListesi" class="space-y-1.5 text-[11px] text-slate-500">
+              <p class="text-slate-400">Henüz barkod veya fotoğraf ile öğün eklenmedi.</p>
+            </div>
+          </div>
+
+          <div id="porsiyonUyariKart" class="rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-4 space-y-1.5 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <p id="porsiyonUyariBaslik" class="text-xs font-bold text-emerald-900">🤖 AI Tabak & Porsiyon Durumu</p>
+              <span id="porsiyonDurumRozet" class="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold">Giriş Bekleniyor</span>
+            </div>
+            <p id="porsiyonUyariMetin" class="text-[11px] text-emerald-950/85 leading-relaxed"></p>
+          </div>
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-        <h2 class="font-semibold text-slate-900 text-sm">Davranışsal Kayıtlar (Kullanıcı Beyanı)</h2>
-        <div class="space-y-4">
+      <div class="clay-3d rounded-3xl p-5 space-y-4">
+        <h2 class="font-bold text-slate-900 text-sm">Davranışsal Kayıtlar (Manuel Beyan)</h2>
+        <div class="space-y-3.5">
           <div>
-            <div class="flex justify-between text-xs mb-1"><label for="stres" class="text-slate-600">Stres Düzeyi (1–10)</label><span id="stresVal" class="font-semibold text-rose-600">8 / 10</span></div>
-            <input id="stres" type="range" min="1" max="10" value="8" class="w-full accent-rose-500" />
+            <div class="flex justify-between text-xs mb-1"><label for="stres" class="text-slate-500 font-semibold">Stres Düzeyi (0–10)</label><span id="stresVal" class="font-bold text-rose-600 tabular-nums">0 / 10</span></div>
+            <input id="stres" type="number" min="0" max="10" step="1" value="" placeholder="0–10 arası girin" class="w-full text-xs px-3 py-2.5 rounded-2xl input-clay" />
           </div>
           <div>
-            <div class="flex justify-between text-xs mb-1"><label for="uyku" class="text-slate-600">Uyku Süresi (saat)</label><span id="uykuVal" class="font-semibold text-slate-900">5.5 saat</span></div>
-            <input id="uyku" type="range" min="3" max="11" step="0.5" value="5.5" class="w-full accent-indigo-500" />
+            <div class="flex justify-between text-xs mb-1"><label for="uyku" class="text-slate-500 font-semibold">Uyku Süresi (saat)</label><span id="uykuVal" class="font-bold text-indigo-700 tabular-nums">0 saat</span></div>
+            <input id="uyku" type="number" min="0" max="24" step="0.5" value="" placeholder="ör. 7.5" class="w-full text-xs px-3 py-2.5 rounded-2xl input-clay" />
           </div>
           <div>
-            <div class="flex justify-between text-xs mb-1"><label for="acliksiz" class="text-slate-600">Açlık Olmadan Yeme (Son 7 gün)</label><span id="acliksizVal" class="font-semibold text-amber-700">3 kez</span></div>
-            <input id="acliksiz" type="range" min="0" max="10" value="3" class="w-full accent-amber-500" />
+            <div class="flex justify-between text-xs mb-1"><label for="acliksiz" class="text-slate-500 font-semibold">Açlık Olmadan Yeme (Son 7 gün)</label><span id="acliksizVal" class="font-bold text-amber-700 tabular-nums">0 kez</span></div>
+            <input id="acliksiz" type="number" min="0" max="50" step="1" value="" placeholder="0" class="w-full text-xs px-3 py-2.5 rounded-2xl input-clay" />
           </div>
-          <div class="space-y-2.5 pt-2 text-xs text-slate-700">
-            <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer"><input id="sucluluk" type="checkbox" checked class="accent-rose-600 w-4 h-4 rounded" /> Yemek sonrası suçluluk / aşırı kısıtlama döngüsü</label>
-            <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer"><input id="tartiKaygi" type="checkbox" class="accent-rose-600 w-4 h-4 rounded" /> Aynı gün sık tartılma ve tartı kaygısı</label>
-            <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-100 cursor-pointer"><input id="geceYeme" type="checkbox" checked class="accent-rose-600 w-4 h-4 rounded" /> Geç saatte (23:00–03:00) tekrarlayan öğün</label>
+          <div class="space-y-2.5 pt-2 text-xs text-slate-700 font-medium">
+            <label class="flex items-center gap-2.5 p-3 rounded-2xl bg-white/90 border border-slate-200/80 shadow-sm hover:border-rose-300 cursor-pointer transition"><input id="sucluluk" type="checkbox" class="accent-rose-600 w-4 h-4 rounded" /> Yemek sonrası suçluluk / aşırı kısıtlama döngüsü</label>
+            <label class="flex items-center gap-2.5 p-3 rounded-2xl bg-white/90 border border-slate-200/80 shadow-sm hover:border-rose-300 cursor-pointer transition"><input id="tartiKaygi" type="checkbox" class="accent-rose-600 w-4 h-4 rounded" /> Aynı gün sık tartılma ve tartı kaygısı</label>
+            <label class="flex items-center gap-2.5 p-3 rounded-2xl bg-white/90 border border-slate-200/80 shadow-sm hover:border-rose-300 cursor-pointer transition"><input id="geceYeme" type="checkbox" class="accent-rose-600 w-4 h-4 rounded" /> Geç saatte (23:00–03:00) tekrarlayan öğün</label>
           </div>
         </div>
-        <div class="pt-2"><button type="button" onclick="verileriSifirla()" class="text-[11px] text-slate-500 hover:text-rose-600 underline">Kayıtlı yerel verileri varsayılana sıfırla</button></div>
+
+        <div class="pt-4 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <span id="duoDurumMetin" class="text-slate-500 font-medium">Günlük 3x Hatırlatma: Kapalı</span>
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="duoOrnekTest()" class="text-emerald-700 hover:underline font-bold">Örnek Uyarıyı Gör</button>
+            <button type="button" onclick="duoDurumDegistir()" id="duoToggleBtn" class="text-slate-600 hover:text-emerald-700 underline font-semibold">Aç / Kapat</button>
+          </div>
+        </div>
+        <div class="pt-1"><button type="button" onclick="verileriSifirla()" class="text-[11px] text-slate-500 hover:text-rose-600 underline font-medium">Tüm manuel verileri ve öğünleri sıfırla (0)</button></div>
       </div>
     </section>
 
     <!-- SEKME 3: AI KOÇ -->
-    <section id="tab-ai" class="tab-panel hidden space-y-4">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 print-card">
+    <section id="tab-ai" class="tab-panel hidden space-y-5">
+      <div class="clay-3d rounded-3xl p-5 space-y-4 print-card">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="text-base font-bold text-slate-900">3 Rollü AI Ajan & Uzman Yönlendirme Paneli</h3>
-            <p id="aiDurum" class="text-xs text-slate-500">Kural Tabanlı (Offline) Mod · API Key girilirse canlı AI ajanları çalışır.</p>
+            <p id="aiDurum" class="text-xs text-slate-500">Kural Tabanlı (Offline) Mod · API Key isteğe bağlıdır.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
-            <select id="aiProviderSelect" onchange="aiAyarKaydet()" class="text-xs px-2.5 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <select id="aiProviderSelect" onchange="aiAyarKaydet()" class="text-xs px-3 py-2 rounded-2xl input-clay">
               <option value="gemini">Google Gemini</option>
               <option value="openai">ChatGPT (OpenAI)</option>
               <option value="claude">Claude (Anthropic)</option>
             </select>
-            <input id="apiKeyInput" type="password" oninput="aiAyarKaydet()" placeholder="API Key (isteğe bağlı)" class="text-xs px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 w-44" />
-            <button id="analizBtn" type="button" onclick="canliAnalizEt()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">Senaryoyu Analiz Et</button>
+            <input id="apiKeyInput" type="password" oninput="aiAyarKaydet()" placeholder="API Key (isteğe bağlı)" class="text-xs px-3 py-2 rounded-2xl input-clay w-44" />
+            <button id="analizBtn" type="button" onclick="canliAnalizEt()" class="px-4 py-2 rounded-2xl jelly-emerald text-white text-xs font-bold">Senaryoyu Analiz Et</button>
           </div>
         </div>
-        <div id="ajanKartlar" class="grid grid-cols-1 md:grid-cols-3 gap-3 transition-opacity duration-200">
-          <div class="ajan-kutu rounded-xl bg-sky-50 border border-sky-200 p-4">
+        <div id="ajanKartlar" class="grid grid-cols-1 md:grid-cols-3 gap-4 transition-opacity duration-200">
+          <div data-tilt class="ajan-kutu rounded-3xl bg-gradient-to-br from-sky-50 to-white border border-sky-200 p-4 shadow-sm">
             <h4 class="text-xs font-bold text-sky-900 mb-1.5">1. Veri & Örüntü Analisti</h4>
             <p id="ajan1" class="text-xs text-slate-700 leading-relaxed"></p>
           </div>
-          <div class="ajan-kutu rounded-xl bg-emerald-50 border border-emerald-200 p-4">
+          <div data-tilt class="ajan-kutu rounded-3xl bg-gradient-to-br from-emerald-50 to-white border border-emerald-200 p-4 shadow-sm">
             <h4 class="text-xs font-bold text-emerald-900 mb-1.5">2. Yaşam Tarzı & Egzersiz Koçu</h4>
             <p id="ajan2" class="text-xs text-slate-700 leading-relaxed"></p>
           </div>
-          <div class="ajan-kutu rounded-xl bg-amber-50 border border-amber-200 p-4">
+          <div data-tilt class="ajan-kutu rounded-3xl bg-gradient-to-br from-amber-50 to-white border border-amber-200 p-4 shadow-sm">
             <h4 class="text-xs font-bold text-amber-900 mb-1.5">3. Uzman Yönlendirme Asistanı</h4>
             <p id="ajan3" class="text-xs text-slate-700 leading-relaxed"></p>
           </div>
         </div>
       </div>
 
-      <div class="bg-slate-900 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 no-print">
+      <div class="clay-3d rounded-3xl p-5 flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-950 text-white border-0 no-print">
         <div>
-          <h4 class="text-xs font-bold">🚀 Kendi Yapay Zekânla Devam Et (API Key Gerekmez)</h4>
-          <p class="text-[11px] text-slate-300 mt-0.5">Seçtiğin yapay zekâda yeni sohbet açılır.</p>
+          <h4 class="text-xs font-bold text-white">🚀 Kendi Yapay Zekânla Devam Et (API Key Gerekmez)</h4>
+          <p class="text-[11px] text-slate-300 mt-0.5">Seçtiğin yapay zekâda verilerinle yeni sohbet açılır.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-          <button type="button" onclick="aiAc('gemini')" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white transition">Gemini'de Aç ↗</button>
-          <button type="button" onclick="aiAc('chatgpt')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">ChatGPT'de Aç ↗</button>
-          <button type="button" onclick="aiAc('claude')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">Claude'da Aç ↗</button>
+        <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+          <button type="button" onclick="aiAc('gemini')" class="px-4 py-2 rounded-2xl jelly-emerald text-white">Gemini'de Aç ↗</button>
+          <button type="button" onclick="aiAc('chatgpt')" class="px-3.5 py-2 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/20 transition">ChatGPT'de Aç ↗</button>
+          <button type="button" onclick="aiAc('claude')" class="px-3.5 py-2 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/20 transition">Claude'da Aç ↗</button>
         </div>
       </div>
     </section>
 
     <!-- SEKME 4: RAPOR & BİLİM -->
-    <section id="tab-rapor" class="tab-panel hidden space-y-4">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3 print-card">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+    <section id="tab-rapor" class="tab-panel hidden space-y-5">
+      <div class="clay-3d rounded-3xl p-5 space-y-4 print-card">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="text-base font-bold text-slate-900">Ön Değerlendirme & Gözlem Özeti (Tanı Değildir)</h3>
             <p class="text-xs text-slate-500">Diyetisyen, psikolog veya aile hekimi (Sağlıklı Hayat Merkezi) görüşmesi için hazır çıktı.</p>
           </div>
-          <button type="button" onclick="window.print()" class="no-print px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">🖨️ PDF Rapor İndir</button>
+          <button type="button" onclick="window.print()" class="no-print px-4 py-2.5 rounded-2xl jelly-emerald text-white text-xs font-bold">🖨️ PDF Rapor İndir</button>
         </div>
-        <div class="border-t border-slate-100 pt-3 text-xs text-slate-700 space-y-2">
-          <p><strong>Normal Kilo Paradoksu:</strong> Algılanan stres ile duygusal yeme ilişkisi BMI'dan bağımsızdır (Nguyen-Rodriguez vd., 2008; van Strien vd., 2013).</p>
-          <p><strong>Gizli Telafi ve Suçluluk Döngüsü:</strong> Normal kilolu bireyler kilolarını aşırı kısıtlama veya telafi egzersizleriyle korusalar bile yüksek suçluluk yaşayabilirler (Frayn vd., 2018).</p>
-          <p><strong>Erken Müdahale Penceresi:</strong> HELTYA bu zincir kronikleşmeden erken farkındalık sağlar (Baek, 2025).</p>
+        <div class="border-t border-slate-200/80 pt-3.5 text-xs text-slate-700 space-y-2.5 leading-relaxed">
+          <p><strong class="text-emerald-800">Normal Kilo Paradoksu:</strong> Algılanan stres ile duygusal yeme ilişkisi BMI'dan bağımsızdır (Nguyen-Rodriguez vd., 2008; van Strien vd., 2013).</p>
+          <p><strong class="text-sky-800">Gizli Telafi ve Suçluluk Döngüsü:</strong> Normal kilolu bireyler kilolarını aşırı kısıtlama veya telafi egzersizleriyle korusalar bile yüksek suçluluk yaşayabilirler (Frayn vd., 2018).</p>
+          <p><strong class="text-violet-800">Erken Müdahale Penceresi:</strong> HELTYA bu zincir kronikleşmeden erken farkındalık sağlar (Baek, 2025).</p>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Mobil Alt Navigasyon -->
-  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 px-2 py-2 flex items-center justify-around no-print shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
-    <button type="button" onclick="sekmeDegistir('ozet')" data-tab="ozet" class="mobile-tab flex flex-col items-center gap-0.5 text-[11px] nav-active"><span class="text-lg leading-none">📊</span><span>Özet</span></button>
-    <button type="button" onclick="sekmeDegistir('ogun')" data-tab="ogun" class="mobile-tab flex flex-col items-center gap-0.5 text-[11px] text-slate-500"><span class="text-lg leading-none">🍽️</span><span>Öğün</span></button>
-    <button type="button" onclick="sekmeDegistir('ai')" data-tab="ai" class="mobile-tab flex flex-col items-center gap-0.5 text-[11px] text-slate-500"><span class="text-lg leading-none">🤖</span><span>AI Koç</span></button>
-    <button type="button" onclick="sekmeDegistir('rapor')" data-tab="rapor" class="mobile-tab flex flex-col items-center gap-0.5 text-[11px] text-slate-500"><span class="text-lg leading-none">📄</span><span>Rapor</span></button>
+  <!-- 3D Yüzen Seramik Mobil Alt Dock -->
+  <nav class="lg:hidden fixed bottom-3 left-3 right-3 z-40 clay-3d rounded-3xl px-2 py-2 flex items-center justify-around no-print">
+    <button type="button" onclick="sekmeDegistir('ozet')" data-tab="ozet" class="mobile-tab flex flex-col items-center gap-0.5 text-[11px] nav-active px-3.5 py-1.5 rounded-2xl bg-emerald-500/15 text-emerald-700 font-bold shadow-inner"><span class="text-base leading-none">📊</span><span>Özet</span></button>
+    <button type="button" onclick="sekmeDegistir('ogun')" data-tab="ogun" class="mobile-tab flex flex-col items-center gap-0.5 text-[11px] text-slate-500 px-3.5 py-1.5 rounded-2xl font-medium"><span class="text-base leading-none">🍽️</span><span>Öğün</span></button>
+    <button type="button" onclick="sekmeDegistir('ai')" data-tab="ai" class="mobile-tab flex flex-col items-center gap-0.5 text-[11px] text-slate-500 px-3.5 py-1.5 rounded-2xl font-medium"><span class="text-base leading-none">🤖</span><span>AI Koç</span></button>
+    <button type="button" onclick="sekmeDegistir('rapor')" data-tab="rapor" class="mobile-tab flex flex-col items-center gap-0.5 text-[11px] text-slate-500 px-3.5 py-1.5 rounded-2xl font-medium"><span class="text-base leading-none">📄</span><span>Rapor</span></button>
   </nav>
 
   <script src="calculations.js"></script>
@@ -349,38 +616,378 @@
   <script>
     const STORAGE_KEY = 'heltya_state_v2';
     const AI_KEY_STORAGE = 'heltya_ai_config_v1';
+    const DUO_PREF_KEY = 'heltya_duo_hatirlatma_v1';
+    const OGUN_STORAGE_KEY = 'heltya_ogunler_v1';
     const ids = ['kilo', 'boy', 'yag', 'kas', 'alinan', 'harcama', 'stres', 'uyku', 'acliksiz', 'sucluluk', 'tartiKaygi', 'geceYeme'];
 
-    // Dış dosyalar yüklenemese bile sistemin kilitlenmesini önleyen güvenli yedek hesaplama
-    function guvenliHesapla(v) {
-      if (typeof hesaplaSaglikVerileri === 'function') {
-        try { return hesaplaSaglikVerileri(v); } catch (e) {}
+    let gunlukOgunler = [];
+
+    function bugunTarihStr() {
+      const n = new Date();
+      return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+    }
+
+    // DUOLINGO TARZI GÜNDE 3 KEZ BASKISIZ HATIRLATMA SİSTEMİ
+    const DUO_SLOTLAR = [
+      { id: 'sabah', saat: 10, dakika: 0, baslik: 'HELTYA · Sabah Check-in (10:00)', mesaj: 'Günaydın! Kendine 10 saniye ayırıp bir bardak su içmek ve güne sakin başlamak ister misin?' },
+      { id: 'ogle', saat: 15, dakika: 0, baslik: 'HELTYA · Öğle Molası (15:00)', mesaj: 'Kısa bir mola zamanı: Öğününü suçluluk duymadan not edip 5 dakikalık bir esneme yapabilirsin.' },
+      { id: 'aksam', saat: 20, dakika: 30, baslik: 'HELTYA · Akşam Kapanışı (20:30)', mesaj: 'Günü baskısız kapatıyoruz. Bugünkü stres ve uyku durumunu 1 dokunuşla güncellemek ister misin?' }
+    ];
+    let duoInterval = null;
+    let duoTestIndex = 0;
+
+    function bugunAnahtar() {
+      return `heltya_duo_sent_${bugunTarihStr()}`;
+    }
+
+    function duoGonderilenleriOku() {
+      try { return JSON.parse(localStorage.getItem(bugunAnahtar()) || '[]'); } catch (e) { return []; }
+    }
+
+    function duoGonderildiKaydet(slotId) {
+      try {
+        const list = duoGonderilenleriOku();
+        if (!list.includes(slotId)) {
+          list.push(slotId);
+          localStorage.setItem(bugunAnahtar(), JSON.stringify(list));
+        }
+      } catch (e) {}
+    }
+
+    function bildirimGoster(ozelMesaj, ozelBaslik) {
+      const toast = document.getElementById('bildirimToast');
+      const baslikEl = document.getElementById('bildirimBaslik');
+      if (baslikEl) {
+        baslikEl.innerHTML = `${ozelBaslik || 'HELTYA Günlük Ritim'} <span class="text-slate-400 font-normal">· Baskısız</span>`;
       }
-      const boyM = v.boy / 100;
-      const bmi = Number((v.kilo / (boyM * boyM)).toFixed(1));
-      const bmiMetin = bmi < 18.5 ? 'Zayıf' : bmi < 25 ? 'Normal Aralık' : bmi < 30 ? 'Fazla Kilolu' : 'Obezite';
-      const net = v.alinan - v.harcama;
+      document.getElementById('bildirimIcerik').textContent = ozelMesaj;
+      toast.classList.remove('hidden');
+      clearTimeout(window._bildirimTimer);
+      window._bildirimTimer = setTimeout(() => toast.classList.add('hidden'), 5500);
+    }
+
+    async function sistemBildirimiGonder(baslik, mesaj) {
+      bildirimGoster(mesaj, baslik);
+      if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+      try {
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg && reg.showNotification) {
+            await reg.showNotification(baslik, {
+              body: mesaj,
+              tag: 'heltya-gunluk-ritim',
+              renotify: true
+            });
+            return;
+          }
+        }
+        new Notification(baslik, { body: mesaj });
+      } catch (e) {}
+    }
+
+    function duoSlotKontrolEt() {
+      let pref = '';
+      try { pref = localStorage.getItem(DUO_PREF_KEY) || ''; } catch (e) {}
+      if (pref !== 'on') return;
+
+      const simdi = new Date();
+      const toplamDakika = simdi.getHours() * 60 + simdi.getMinutes();
+      const gonderilenler = duoGonderilenleriOku();
+
+      for (const slot of DUO_SLOTLAR) {
+        const hedefDakika = slot.saat * 60 + slot.dakika;
+        if (toplamDakika >= hedefDakika && toplamDakika <= hedefDakika + 90 && !gonderilenler.includes(slot.id)) {
+          duoGonderildiKaydet(slot.id);
+          sistemBildirimiGonder(slot.baslik, slot.mesaj);
+          break;
+        }
+      }
+    }
+
+    function duoZamanlayiciBaslat() {
+      if (duoInterval) clearInterval(duoInterval);
+      duoSlotKontrolEt();
+      duoInterval = setInterval(duoSlotKontrolEt, 60000);
+    }
+
+    function duoArayuzGuncelle() {
+      let pref = '';
+      try { pref = localStorage.getItem(DUO_PREF_KEY) || ''; } catch (e) {}
+      const bar = document.getElementById('duoHatirlatmaBar');
+      const durumEl = document.getElementById('duoDurumMetin');
+      const toggleBtn = document.getElementById('duoToggleBtn');
+
+      if (pref === 'on') {
+        if (bar) bar.classList.add('hidden');
+        if (durumEl) durumEl.textContent = 'Günlük 3x Hatırlatma: Aktif (10:00 · 15:00 · 20:30)';
+        if (toggleBtn) toggleBtn.textContent = 'Kapat';
+        duoZamanlayiciBaslat();
+      } else if (pref === 'off') {
+        if (bar) bar.classList.add('hidden');
+        if (durumEl) durumEl.textContent = 'Günlük 3x Hatırlatma: Kapalı';
+        if (toggleBtn) toggleBtn.textContent = 'Aç';
+        if (duoInterval) { clearInterval(duoInterval); duoInterval = null; }
+      } else {
+        if (bar) bar.classList.remove('hidden');
+        if (durumEl) durumEl.textContent = 'Günlük 3x Hatırlatma: Henüz açılmadı';
+        if (toggleBtn) toggleBtn.textContent = 'Aç';
+      }
+    }
+
+    async function duoHatirlatmaAc() {
+      if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+        try { await Notification.requestPermission(); } catch (e) {}
+      }
+      try { localStorage.setItem(DUO_PREF_KEY, 'on'); } catch (e) {}
+      duoArayuzGuncelle();
+      sistemBildirimiGonder(
+        'HELTYA Günlük Ritim Aktif',
+        'Harika! Artık günde 3 kez (10:00 · 15:00 · 20:30) baskısız hatırlatmalarla yanındayız.'
+      );
+    }
+
+    function duoHatirlatmaKapat() {
+      try { localStorage.setItem(DUO_PREF_KEY, 'off'); } catch (e) {}
+      duoArayuzGuncelle();
+    }
+
+    function duoDurumDegistir() {
+      let pref = '';
+      try { pref = localStorage.getItem(DUO_PREF_KEY) || ''; } catch (e) {}
+      if (pref === 'on') duoHatirlatmaKapat();
+      else duoHatirlatmaAc();
+    }
+
+    function duoOrnekTest() {
+      const slot = DUO_SLOTLAR[duoTestIndex++ % DUO_SLOTLAR.length];
+      sistemBildirimiGonder(slot.baslik, slot.mesaj);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') duoSlotKontrolEt();
+    });
+
+    // GÜNLÜK ÖĞÜN LİSTESİ & AI TABAK PORSİYON ÖNERİSİ
+    function ogunleriKaydet() {
+      try {
+        localStorage.setItem(OGUN_STORAGE_KEY, JSON.stringify({
+          tarih: bugunTarihStr(),
+          items: gunlukOgunler
+        }));
+      } catch (e) {}
+    }
+
+    function ogunListesiniCiz() {
+      const listeEl = document.getElementById('ogunListesi');
+      const toplamEl = document.getElementById('tarananToplamEtiket');
+      const toplamKcal = gunlukOgunler.reduce((acc, x) => acc + Number(x.kcal || 0), 0);
+      if (toplamEl) toplamEl.textContent = `${gunlukOgunler.length} öğün · +${toplamKcal.toLocaleString('tr-TR')} kcal`;
+      if (!listeEl) return;
+
+      if (gunlukOgunler.length === 0) {
+        listeEl.innerHTML = '<p class="text-slate-400">Henüz barkod veya fotoğraf ile öğün eklenmedi.</p>';
+        return;
+      }
+
+      listeEl.innerHTML = '';
+      gunlukOgunler.slice().reverse().forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 bg-white border border-slate-200/90 shadow-sm rounded-2xl px-3 py-2';
+        const sol = document.createElement('div');
+        sol.className = 'truncate';
+        sol.innerHTML = `<span class="font-bold text-slate-800">${item.ad}</span> <span class="text-[10px] text-slate-400">· ${item.kaynak} · ${item.saat}</span>`;
+        const sag = document.createElement('div');
+        sag.className = 'flex items-center gap-2 shrink-0';
+        const kcalSpan = document.createElement('span');
+        kcalSpan.className = 'font-bold text-emerald-600';
+        kcalSpan.textContent = item.kcal === 0 ? '0 kcal ✓' : `+${item.kcal} kcal`;
+        const silBtn = document.createElement('button');
+        silBtn.type = 'button';
+        silBtn.className = 'text-slate-400 hover:text-rose-600 font-bold px-1';
+        silBtn.title = 'Öğünü geri al';
+        silBtn.textContent = '✕';
+        silBtn.onclick = () => ogunSil(item.id);
+        sag.appendChild(kcalSpan);
+        sag.appendChild(silBtn);
+        row.appendChild(sol);
+        row.appendChild(sag);
+        listeEl.appendChild(row);
+      });
+    }
+
+    function ogunEkle(ad, kcal, kaynak) {
+      const sayiKcal = Math.max(0, Math.round(Number(kcal) || 0));
+      const simdi = new Date();
+      const saat = `${String(simdi.getHours()).padStart(2, '0')}:${String(simdi.getMinutes()).padStart(2, '0')}`;
+      gunlukOgunler.push({ id: Date.now() + Math.random(), ad, kcal: sayiKcal, kaynak, saat });
+      ogunleriKaydet();
+
+      const el = document.getElementById('alinan');
+      el.value = Math.max(0, (Number(el.value) || 0) + sayiKcal);
+      ogunListesiniCiz();
+      guncelle();
+
+      const harcamaSayi = Number(document.getElementById('harcama').value) || 0;
+      const yeniNet = (Number(el.value) || 0) - harcamaSayi;
+      if (harcamaSayi > 0 && yeniNet > 200) {
+        bildirimGoster(
+          `${ad} (+${sayiKcal} kcal) eklendi. Günlük hedefin +${yeniNet} kcal üstündesin — aşağıdaki AI Tabak Önerisi'ne göz at.`,
+          'HELTYA Porsiyon Koçu'
+        );
+      }
+    }
+
+    function ogunSil(id) {
+      const idx = gunlukOgunler.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const silinen = gunlukOgunler[idx];
+      gunlukOgunler.splice(idx, 1);
+      ogunleriKaydet();
+
+      const el = document.getElementById('alinan');
+      el.value = Math.max(0, (Number(el.value) || 0) - Number(silinen.kcal || 0));
+      document.getElementById('fotoDurum').className = 'text-[11px] text-slate-600 font-medium';
+      document.getElementById('fotoDurum').textContent = `↩️ "${silinen.ad}" (−${silinen.kcal} kcal) günlük toplamdan düşüldü.`;
+      ogunListesiniCiz();
+      guncelle();
+    }
+
+    function porsiyonOnerisiUret(d) {
+      if (d.alinan === 0 && d.harcama === 0) {
+        return {
+          seviye: 'dengeli',
+          rozet: 'Giriş Bekleniyor',
+          baslik: '🤖 AI Tabak & Porsiyon Durumu',
+          metin: 'Tüm değerler sıfırlandı. Günlük hedef harcamanı elle yazıp fotoğraf veya barkodla öğün eklediğinde AI porsiyon önerisi burada otomatik çalışır.'
+        };
+      }
+      if (d.harcama === 0 && d.alinan > 0) {
+        return {
+          seviye: 'dengeli',
+          rozet: `${d.alinan} kcal Alındı`,
+          baslik: '🤖 AI Tabak & Porsiyon Durumu',
+          metin: `Bugün toplam ${d.alinan} kcal kaydedildi. Günlük hedef harcamanı (ör. 2000 kcal) girdiğinde aşım veya açık durumuna göre tabak porsiyon önerisi üretilir.`
+        };
+      }
+      const sonOgun = gunlukOgunler.length > 0 ? gunlukOgunler[gunlukOgunler.length - 1] : null;
+      const sonAdLower = sonOgun ? sonOgun.ad.toLowerCase() : '';
+
+      if (d.net > 450) {
+        let ozelIpucu = 'Bir sonraki tabağında pilav/makarna/ekmek gibi karbonhidrat bölümünü yaklaşık 1/3 oranında azaltıp tabağın yarısını sebze veya yoğurtla dengeleyebilirsin.';
+        if (sonAdLower.includes('burger') || sonAdLower.includes('pizza') || sonAdLower.includes('patates')) {
+          ozelIpucu = `Son eklenen "${sonOgun.ad}" (+${sonOgun.kcal} kcal) yüksek enerji yoğunluğuna sahip. Bir sonraki öğünde hamur/kızartma ve sos porsiyonunu yarıya indirip ızgara protein + bol salata tercih et.`;
+        } else if (sonAdLower.includes('tatlı') || sonAdLower.includes('çikolata') || sonAdLower.includes('barkod')) {
+          ozelIpucu = `Son eklenen "${sonOgun.ad}" (+${sonOgun.kcal} kcal) günlük bütçeyi yükseltti. Akşam tabağında nişasta ve yağlı sosları 2–3 yemek kaşığı azaltıp su/bitki çayı ile denge kurabilirsin.`;
+        }
+        return {
+          seviye: 'yuksek',
+          rozet: `+${d.net} kcal Aşım`,
+          baslik: '🤖 AI Tabak & Porsiyon Uyarısı (Baskısız)',
+          metin: `Günlük harcama hedefinin +${d.net} kcal üzerindesin. Kendini suçlamadan ve öğün atlamadan dengelemek için: ${ozelIpucu}`
+        };
+      }
+
+      if (d.net > 200) {
+        return {
+          seviye: 'orta',
+          rozet: `+${d.net} kcal Hafif Fazla`,
+          baslik: '🤖 AI Tabak Porsiyon Ayarı',
+          metin: `Günlük hedefinin hafifçe (+${d.net} kcal) üzerindesin.${sonOgun ? ` (${sonOgun.ad} sonrası)` : ''} Akşam tabağında ekmek veya karbonhidrat porsiyonunu 1 dilim/2 kaşık azaltıp 15 dakikalık hafif yürüyüş eklemek dengeyi kolayca kurar.`
+        };
+      }
+
+      if (d.net < -450) {
+        return {
+          seviye: 'dusuk',
+          rozet: `${d.net} kcal Aşırı Açık`,
+          baslik: '🤖 AI Kısıtlama Uyarısı',
+          metin: `Günlük kalori alımın harcamanın ${Math.abs(d.net)} kcal altında. Aşırı kısıtlama gece yeme ve telafi döngüsünü tetikleyebilir; tabağına protein + sağlıklı yağ içeren dengeli bir ara öğün eklemeyi düşünebilirsin.`
+        };
+      }
+
+      return {
+        seviye: 'dengeli',
+        rozet: 'Dengede',
+        baslik: '🤖 AI Tabak & Porsiyon Durumu',
+        metin: `Günlük enerji dengen (${d.net > 0 ? '+' : ''}${d.net} kcal) hedef aralığında. Tabağındaki protein, sebze ve karbonhidrat oranını baskısız şekilde aynı ritimde koruyabilirsin.`
+      };
+    }
+
+    function porsiyonKartiniGuncelle(d) {
+      const kart = document.getElementById('porsiyonUyariKart');
+      const baslik = document.getElementById('porsiyonUyariBaslik');
+      const rozet = document.getElementById('porsiyonDurumRozet');
+      const metin = document.getElementById('porsiyonUyariMetin');
+      if (!kart) return;
+
+      const oneri = porsiyonOnerisiUret(d);
+      baslik.textContent = oneri.baslik;
+      rozet.textContent = oneri.rozet;
+      metin.textContent = oneri.metin;
+
+      if (oneri.seviye === 'yuksek') {
+        kart.className = 'rounded-2xl border border-rose-200 bg-gradient-to-br from-rose-50 to-white p-4 space-y-1.5 shadow-[0_10px_24px_-8px_rgba(244,63,94,0.22),inset_0_2px_0_#fff]';
+        baslik.className = 'text-xs font-bold text-rose-800';
+        rozet.className = 'text-[10px] px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200 font-bold';
+        metin.className = 'text-[11px] text-rose-900/85 leading-relaxed';
+      } else if (oneri.seviye === 'orta' || oneri.seviye === 'dusuk') {
+        kart.className = 'rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white p-4 space-y-1.5 shadow-[0_10px_24px_-8px_rgba(245,158,11,0.22),inset_0_2px_0_#fff]';
+        baslik.className = 'text-xs font-bold text-amber-900';
+        rozet.className = 'text-[10px] px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 font-bold';
+        metin.className = 'text-[11px] text-amber-950/85 leading-relaxed';
+      } else {
+        kart.className = 'rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-4 space-y-1.5 shadow-[0_10px_24px_-8px_rgba(16,185,129,0.2),inset_0_2px_0_#fff]';
+        baslik.className = 'text-xs font-bold text-emerald-900';
+        rozet.className = 'text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold';
+        metin.className = 'text-[11px] text-emerald-950/85 leading-relaxed';
+      }
+    }
+
+    function guvenliHesapla(v) {
+      const temiz = {
+        kilo: Math.max(0, Number(v.kilo) || 0),
+        boy: Math.max(0, Number(v.boy) || 0),
+        yag: Math.max(0, Number(v.yag) || 0),
+        kas: Math.max(0, Number(v.kas) || 0),
+        alinan: Math.max(0, Number(v.alinan) || 0),
+        harcama: Math.max(0, Number(v.harcama) || 0),
+        stres: Math.max(0, Math.min(10, Number(v.stres) || 0)),
+        uyku: Math.max(0, Math.min(24, Number(v.uyku) || 0)),
+        acliksiz: Math.max(0, Number(v.acliksiz) || 0),
+        sucluluk: !!v.sucluluk,
+        tartiKaygi: !!v.tartiKaygi,
+        geceYeme: !!v.geceYeme
+      };
+      let bmi = 0;
+      let bmiMetin = 'Kilo ve boy girin';
+      if (temiz.kilo > 0 && temiz.boy > 0) {
+        const boyM = temiz.boy / 100;
+        bmi = Number((temiz.kilo / (boyM * boyM)).toFixed(1));
+        bmiMetin = bmi < 18.5 ? 'Zayıf' : bmi < 25 ? 'Normal Aralık' : bmi < 30 ? 'Fazla Kilolu' : 'Obezite';
+      }
+      const net = temiz.harcama > 0 ? (temiz.alinan - temiz.harcama) : temiz.alinan;
       let risk = 0;
       const oruntuler = [];
-      if (v.stres >= 7) { risk += 22; oruntuler.push('Yüksek Stres Yükü'); }
-      if (v.uyku < 6) { risk += 18; oruntuler.push('Uyku Kısıtlaması'); }
-      if (v.acliksiz >= 2) { risk += 20; oruntuler.push('Duygusal / Açlıksız Yeme'); }
-      if (v.sucluluk) { risk += 18; oruntuler.push('Suçluluk / Kısıtlama Döngüsü'); }
-      if (v.tartiKaygi) { risk += 12; oruntuler.push('Tartı Kaygısı'); }
-      if (v.geceYeme) { risk += 12; oruntuler.push('Gece Yeme Örüntüsü'); }
+      if (temiz.stres >= 7) { risk += 22; oruntuler.push('Yüksek Stres Yükü'); }
+      if (temiz.uyku > 0 && temiz.uyku < 6) { risk += 18; oruntuler.push('Uyku Kısıtlaması'); }
+      if (temiz.acliksiz >= 2) { risk += 20; oruntuler.push('Duygusal / Açlıksız Yeme'); }
+      if (temiz.sucluluk) { risk += 18; oruntuler.push('Suçluluk / Kısıtlama Döngüsü'); }
+      if (temiz.tartiKaygi) { risk += 12; oruntuler.push('Tartı Kaygısı'); }
+      if (temiz.geceYeme) { risk += 12; oruntuler.push('Gece Yeme Örüntüsü'); }
       risk = Math.min(100, risk);
       const riskSeviye = risk >= 65 ? 'Yüksek Örüntü' : risk >= 35 ? 'Orta Örüntü' : 'Düşük Örüntü';
-      return { ...v, bmi, bmiMetin, net, risk, riskSeviye, oruntuler };
+      return { ...temiz, bmi, bmiMetin, net, risk, riskSeviye, oruntuler };
     }
 
     async function guvenliAjanlar(d, apiKey) {
       if (typeof tumAjanlariCalistir === 'function') {
         try { return await tumAjanlariCalistir(d, apiKey); } catch (e) {}
       }
+      const porsiyon = porsiyonOnerisiUret(d);
       return {
         mod: 'offline',
-        analist: `BMI değeriniz ${d.bmi} (${d.bmiMetin}). Günlük enerji dengeniz ${d.net > 0 ? '+' : ''}${d.net} kcal ve risk skorunuz ${d.risk}/100 (${d.riskSeviye}).`,
-        koc: d.stres >= 7 ? 'Yüksek stres döneminde katı kısıtlama yerine 15 dk nefes egzersizi ve hafif yürüyüş önerilir.' : 'Dengeli rutininizi koruyarak düzenli uyku ve su tüketimine odaklanabilirsiniz.',
+        analist: `BMI değeriniz ${d.bmi > 0 ? d.bmi : '—'} (${d.bmiMetin}). Günlük enerji dengeniz ${d.net > 0 ? '+' : ''}${d.net} kcal (${gunlukOgunler.length} taranan öğün) ve risk skorunuz ${d.risk}/100 (${d.riskSeviye}).`,
+        koc: porsiyon.metin,
         yonlendirme: d.risk >= 65 ? 'Tekrarlayan örüntüler için ön değerlendirme özetinizi bir diyetisyen veya psikologla paylaşabilirsiniz.' : 'Belirgin bir risk uyarısı yok; düzenli takibe devam edebilirsiniz.'
       };
     }
@@ -398,9 +1005,17 @@
           type: 'bar',
           data: {
             labels: ['Alınan (kcal)', 'Harcama (kcal)', 'Risk (×25)'],
-            datasets: [{ data: [2450, 1950, 2050], backgroundColor: ['#10b981', '#0ea5e9', '#f43f5e'], borderRadius: 8 }]
+            datasets: [{ data: [0, 0, 0], backgroundColor: ['#10b981', '#0ea5e9', '#f43f5e'], borderRadius: 8 }]
           },
-          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: '#475569', font: { size: 11, weight: '600' } }, grid: { display: false } },
+              y: { beginAtZero: true, ticks: { color: '#64748b', font: { size: 11 } }, grid: { color: 'rgba(148,163,184,0.18)' } }
+            }
+          }
         });
       }
       if (tCanvas && !trendChart) {
@@ -409,8 +1024,8 @@
           data: {
             labels: trendLabels,
             datasets: [
-              { label: 'Risk Skoru', data: [45,48,52,55,58,60,64,68,70,73,76,78,80,82], borderColor: '#f43f5e', backgroundColor: 'rgba(244,63,94,0.08)', tension: 0.35, fill: true },
-              { label: 'Stres (×10)', data: [50,55,60,55,65,65,70,75,70,75,80,80,80,80], borderColor: '#0ea5e9', borderDash: [4,4], tension: 0.35, fill: false }
+              { label: 'Risk Skoru', data: trendLabels.map(() => 0), borderColor: '#f43f5e', backgroundColor: 'rgba(244,63,94,0.08)', tension: 0.35, fill: true },
+              { label: 'Stres (×10)', data: trendLabels.map(() => 0), borderColor: '#0ea5e9', borderDash: [4,4], tension: 0.35, fill: false }
             ]
           },
           options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
@@ -424,13 +1039,16 @@
       if (aktif) aktif.classList.remove('hidden');
 
       document.querySelectorAll('.tab-btn').forEach(b => {
-        b.className = b.dataset.tab === tab
-          ? 'tab-btn px-3.5 py-1.5 rounded-lg bg-white text-emerald-700 shadow-sm'
-          : 'tab-btn px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900';
+        const isAktif = b.dataset.tab === tab;
+        b.className = isAktif
+          ? 'tab-btn px-4 py-2 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 text-white shadow-[0_4px_0_#047857,0_10px_20px_-6px_rgba(16,185,129,0.5)] font-bold transition'
+          : 'tab-btn px-4 py-2 rounded-2xl text-slate-600 hover:text-slate-900 hover:bg-white/80 font-semibold transition';
       });
       document.querySelectorAll('.mobile-tab').forEach(b => {
-        b.classList.toggle('nav-active', b.dataset.tab === tab);
-        b.classList.toggle('text-slate-500', b.dataset.tab !== tab);
+        const isAktif = b.dataset.tab === tab;
+        b.className = isAktif
+          ? 'mobile-tab flex flex-col items-center gap-0.5 text-[11px] nav-active px-3.5 py-1.5 rounded-2xl bg-emerald-500/15 text-emerald-700 font-bold shadow-inner'
+          : 'mobile-tab flex flex-col items-center gap-0.5 text-[11px] text-slate-500 px-3.5 py-1.5 rounded-2xl font-medium';
       });
 
       if (tab === 'ozet') {
@@ -450,56 +1068,323 @@
       }
     });
 
-    // BARKOD OKUYUCU
-    let barkodTarayici = null;
-    let barkodIsleniyor = false;
+    function taramaSifirla(mesajGoster) {
+      const onizleme = document.getElementById('fotoOnizleme');
+      const durumEl = document.getElementById('fotoDurum');
+      const tekrarKutu = document.getElementById('tekrarDeneKutu');
+      const galeri = document.getElementById('galeriInput');
+      const yedek = document.getElementById('yedekKameraInput');
 
-    async function barkodAc() {
-      if (typeof Html5Qrcode === 'undefined') {
-        alert('Barkod okuyucu kütüphanesi yüklenemedi. İnternet bağlantını kontrol et.');
-        return;
+      if (onizleme) {
+        onizleme.onload = null;
+        onizleme.onerror = null;
+        onizleme.removeAttribute('src');
+        onizleme.classList.add('hidden');
       }
-      barkodIsleniyor = false;
-      document.getElementById('barkodModal').classList.remove('hidden');
-      const durumEl = document.getElementById('barkodDurum');
-      durumEl.className = 'text-[11px] text-slate-600 text-center';
-      durumEl.textContent = 'Kamera başlatılıyor… Ürünün arkasındaki barkodu okut.';
-      try {
-        barkodTarayici = new Html5Qrcode('barkodReader');
-        await barkodTarayici.start(
-          { facingMode: 'environment' },
-          { fps: 10, qrbox: { width: 240, height: 120 } },
-          async (decodedText) => {
-            if (barkodIsleniyor) return;
-            barkodIsleniyor = true;
-            await barkodSorgula(decodedText);
-          },
-          () => {}
-        );
-      } catch (err) {
-        durumEl.className = 'text-[11px] text-rose-600 text-center font-medium';
-        durumEl.textContent = 'Kamera açılamadı. Tarayıcı kamera iznini kontrol et.';
+      if (tekrarKutu) tekrarKutu.classList.add('hidden');
+      if (galeri) galeri.value = '';
+      if (yedek) yedek.value = '';
+      if (durumEl) {
+        durumEl.className = 'text-[11px] text-slate-600 font-medium';
+        durumEl.textContent = mesajGoster ? 'Tarama alanı sıfırlandı — yeni fotoğraf çekebilir veya barkod okutabilirsin.' : '';
       }
     }
 
+    const KATEGORI_URUNLER = {
+      icecek: [
+        { ad: 'Su (500 ml)', kcal: 0 },
+        { ad: 'Şekersiz Çay / Sade Kahve', kcal: 0 },
+        { ad: 'Ayran (200 ml)', kcal: 75 },
+        { ad: 'Sütlü Kahve / Latte', kcal: 110 },
+        { ad: 'Gazlı İçecek / Kola (330 ml)', kcal: 140 },
+        { ad: 'Meyve Suyu (200 ml)', kcal: 95 }
+      ],
+      atistirmalik: [
+        { ad: 'Ülker Maximus / Çikolata Bar (36g)', kcal: 192 },
+        { ad: 'Çikolatalı Gofret (36g)', kcal: 195 },
+        { ad: 'Eti Canga / Fıstıklı Bar (45g)', kcal: 235 },
+        { ad: 'Bisküvi (4 adet)', kcal: 180 },
+        { ad: 'Cips (Küçük Paket 50g)', kcal: 265 },
+        { ad: 'Kuruyemiş (1 Avuç 30g)', kcal: 175 }
+      ],
+      evyemegi: [
+        { ad: 'Mercimek Çorbası (1 Kâse)', kcal: 160 },
+        { ad: 'Sebze Yemeği (1 Porsiyon)', kcal: 220 },
+        { ad: 'Pilav / Makarna (1 Porsiyon)', kcal: 310 },
+        { ad: 'Et / Tavuk Sote (1 Porsiyon)', kcal: 360 },
+        { ad: 'Tam Ev Yemeği Tabağı', kcal: 420 }
+      ],
+      kahvalti: [
+        { ad: 'Simit (1 Adet)', kcal: 275 },
+        { ad: 'Poğaça (1 Adet)', kcal: 310 },
+        { ad: 'Kaşarlı Tost', kcal: 360 },
+        { ad: 'Yumurtalı Klasik Kahvaltı', kcal: 340 },
+        { ad: 'Börek (1 Porsiyon)', kcal: 390 }
+      ],
+      fastfood: [
+        { ad: 'Lahmacun (1 Adet)', kcal: 310 },
+        { ad: 'Tavuk Döner Dürüm', kcal: 460 },
+        { ad: 'Pizza (1 Büyük Dilim)', kcal: 285 },
+        { ad: 'Burger / Cheeseburger', kcal: 540 },
+        { ad: 'Patates Kızartması (Orta)', kcal: 365 }
+      ],
+      meyve: [
+        { ad: 'Elma / Portakal (1 Orta)', kcal: 85 },
+        { ad: 'Muz (1 Orta)', kcal: 105 },
+        { ad: 'Mevsim Salata (Zeytinyağlı)', kcal: 140 },
+        { ad: 'Yoğurt Kâsesi (1 Kâse)', kcal: 150 }
+      ]
+    };
+
+    const TR_YEREL_URUNLER = [
+      { keys: ['maximus', 'maksimus'], ad: 'Ülker Maximus (36g)', kcal: 192 },
+      { keys: ['gofret', 'çikolatalı gofret', 'cikolatali gofret'], ad: 'Ülker Çikolatalı Gofret (36g)', kcal: 195 },
+      { keys: ['canga'], ad: 'Eti Canga (45g)', kcal: 235 },
+      { keys: ['albeni'], ad: 'Ülker Albeni (40g)', kcal: 205 },
+      { keys: ['metro'], ad: 'Ülker Metro (36g)', kcal: 175 },
+      { keys: ['karam', 'gurme'], ad: 'Eti Karam Gurme (50g)', kcal: 256 },
+      { keys: ['browni', 'intense'], ad: 'Eti Browni Intense (50g)', kcal: 245 },
+      { keys: ['tutku'], ad: 'Eti Tutku (3 adet)', kcal: 155 },
+      { keys: ['biskrem'], ad: 'Ülker Biskrem (4 adet)', kcal: 190 },
+      { keys: ['tadelle'], ad: 'Tadelle Fındıklı (30g)', kcal: 170 },
+      { keys: ['halley'], ad: 'Ülker Halley (30g)', kcal: 132 },
+      { keys: ['çokoprens', 'cokoprens'], ad: 'Ülker Çokoprens (3 adet)', kcal: 145 },
+      { keys: ['biscolata'], ad: 'Şölen Biscolata (1 porsiyon)', kcal: 185 },
+      { keys: ['su', 'erikli', 'saka', 'damla', 'hayat su', 'pınar su', 'pinar su'], ad: 'Su (500 ml)', kcal: 0 },
+      { keys: ['ayran', 'sütaş ayran', 'eker ayran'], ad: 'Ayran (200 ml)', kcal: 75 },
+      { keys: ['kola', 'coca cola', 'pepsi', 'fanta', 'sprite'], ad: 'Gazlı İçecek / Kola (330 ml)', kcal: 140 },
+      { keys: ['ice tea', 'lipton', 'fuse tea'], ad: 'Soğuk Çay / Ice Tea (330 ml)', kcal: 95 },
+      { keys: ['simit'], ad: 'Susamlı Simit (1 Adet)', kcal: 275 },
+      { keys: ['tost', 'kaşarlı tost', 'kasarli tost'], ad: 'Kaşarlı Tost', kcal: 360 },
+      { keys: ['döner', 'doner', 'tavuk döner'], ad: 'Tavuk Döner Dürüm', kcal: 460 },
+      { keys: ['lahmacun'], ad: 'Lahmacun (1 Adet)', kcal: 310 },
+      { keys: ['mercimek', 'çorba', 'corba'], ad: 'Mercimek Çorbası (1 Kâse)', kcal: 160 }
+    ];
+
+    function kategoriAc(katKey) {
+      const altKutu = document.getElementById('kategoriAltSecenekler');
+      const liste = KATEGORI_URUNLER[katKey] || [];
+      if (!altKutu) return;
+      altKutu.innerHTML = '';
+      liste.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold shadow-sm transition';
+        btn.textContent = `${item.ad} (${item.kcal} kcal)`;
+        btn.onclick = () => hizliSecEkle(item.ad, item.kcal);
+        altKutu.appendChild(btn);
+      });
+      altKutu.classList.remove('hidden');
+    }
+
+    function basarisizTaramaGoster(mesaj) {
+      taramaSifirla(false);
+      const tekrarKutu = document.getElementById('tekrarDeneKutu');
+      const tekrarMesaj = document.getElementById('tekrarDeneMesaj');
+      const altKutu = document.getElementById('kategoriAltSecenekler');
+      const durumEl = document.getElementById('fotoDurum');
+      if (durumEl) {
+        durumEl.className = 'text-[11px] text-amber-700 font-semibold';
+        durumEl.textContent = '⚠️ Görsel net seçilemedi — aşağıdan seçebilir veya tekrar çekebilirsin.';
+      }
+      if (tekrarMesaj) tekrarMesaj.textContent = mesaj;
+      if (altKutu) { altKutu.innerHTML = ''; altKutu.classList.add('hidden'); }
+      if (tekrarKutu) tekrarKutu.classList.remove('hidden');
+    }
+
+    async function urunInternetAra() {
+      const input = document.getElementById('urunAramaInput');
+      const sonucKutu = document.getElementById('urunAramaSonuc');
+      const q = (input?.value || '').trim();
+      if (!q) return;
+
+      sonucKutu.classList.remove('hidden');
+      sonucKutu.innerHTML = '<p class="text-sky-700 font-medium">⏳ Besin değeri aranıyor…</p>';
+
+      const qLow = q.toLowerCase();
+      const sonuclar = [];
+
+      for (const item of TR_YEREL_URUNLER) {
+        if (item.keys.some(k => qLow.includes(k) || k.includes(qLow))) {
+          sonuclar.push({ ad: item.ad, kcal: item.kcal, kaynak: 'TR Besin Listesi' });
+        }
+      }
+
+      try {
+        const url = `https://tr.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=6`;
+        const resp = await fetch(url);
+        const data = await resp.json();
+        if (data && Array.isArray(data.products)) {
+          data.products.forEach(p => {
+            const ad = (p.product_name_tr || p.product_name || '').trim();
+            if (!ad) return;
+            const marka = p.brands ? `${p.brands.split(',')[0].trim()} ` : '';
+            const nut = p.nutriments || {};
+            const pKcal = Number(nut['energy-kcal_serving']) || 0;
+            const gKcal = Number(nut['energy-kcal_100g']) || 0;
+            const kcal = Math.round(pKcal > 0 ? pKcal : gKcal);
+            if (kcal >= 0 && (pKcal > 0 || gKcal > 0 || ad.toLowerCase().includes('su'))) {
+              const etiket = pKcal > 0 ? '1 porsiyon' : '100g';
+              const tamAd = `${marka}${ad}`.trim();
+              if (!sonuclar.some(s => s.ad.toLowerCase() === tamAd.toLowerCase())) {
+                sonuclar.push({ ad: `${tamAd} (${etiket})`, kcal, kaynak: 'Open Food Facts' });
+              }
+            }
+          });
+        }
+      } catch (e) {}
+
+      sonucKutu.innerHTML = '';
+      if (sonuclar.length === 0) {
+        sonucKutu.innerHTML = `<p class="text-amber-800">“${q}” için doğrudan eşleşme bulunamadı. Aşağıdan kategori seçebilirsin.</p>`;
+        basarisizTaramaGoster(`“${q}” için kesin kayıt bulunamadı — bunlardan biri mi acaba?`);
+        return;
+      }
+
+      sonuclar.slice(0, 5).forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2';
+        const left = document.createElement('div');
+        left.innerHTML = `<p class="font-bold text-slate-800">${item.ad}</p><p class="text-[10px] text-slate-500">${item.kaynak} · ${item.kcal} kcal</p>`;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-semibold shrink-0';
+        btn.textContent = '+ Ekle';
+        btn.onclick = () => {
+          ogunEkle(item.ad, item.kcal, item.kaynak);
+          sonucKutu.classList.add('hidden');
+          if (input) input.value = '';
+          const durumEl = document.getElementById('fotoDurum');
+          durumEl.className = 'text-[11px] text-emerald-700 font-semibold';
+          durumEl.textContent = item.kcal === 0
+            ? `✓ ${item.ad} (0 kcal) eklendi!`
+            : `✓ ${item.ad} (+${item.kcal} kcal) eklendi.`;
+        };
+        row.appendChild(left);
+        row.appendChild(btn);
+        sonucKutu.appendChild(row);
+      });
+    }
+
+    function hizliSecEkle(ad, kcal) {
+      document.getElementById('tekrarDeneKutu').classList.add('hidden');
+      ogunEkle(ad, kcal, 'Hızlı Seçim');
+      const durumEl = document.getElementById('fotoDurum');
+      durumEl.className = 'text-[11px] text-emerald-700 font-semibold';
+      durumEl.textContent = kcal === 0
+        ? `✓ ${ad} (0 kcal) eklendi — hidrasyon kaydı tamam!`
+        : `✓ ${ad} (+${kcal} kcal) günlük toplama eklendi.`;
+    }
+
+    // BARKOD OKUYUCU (API KEY GEREKMEZ, KAMERA FALLBACK + MANUEL)
+    let barkodTarayici = null;
+    let barkodIsleniyor = false;
+
     async function barkodKapat() {
-      document.getElementById('barkodModal').classList.add('hidden');
+      const modal = document.getElementById('barkodModal');
+      if (modal) modal.classList.add('hidden');
+      barkodIsleniyor = false;
       if (barkodTarayici) {
-        try { await barkodTarayici.stop(); barkodTarayici.clear(); } catch (e) {}
+        try {
+          if (barkodTarayici.isScanning) await barkodTarayici.stop();
+        } catch (e) {}
+        try { barkodTarayici.clear(); } catch (e) {}
         barkodTarayici = null;
       }
+      const readerEl = document.getElementById('barkodReader');
+      if (readerEl) readerEl.innerHTML = '';
+    }
+
+    async function barkodAc() {
+      await kameraKapat();
+      await barkodKapat();
+      document.getElementById('tekrarDeneKutu')?.classList.add('hidden');
+      document.getElementById('aiOnayKutu')?.classList.add('hidden');
+
+      if (typeof Html5Qrcode === 'undefined') {
+        basarisizTaramaGoster('Barkod kütüphanesi yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.');
+        return;
+      }
+
+      const modal = document.getElementById('barkodModal');
+      const durumEl = document.getElementById('barkodDurum');
+      modal.classList.remove('hidden');
+      durumEl.className = 'text-[11px] text-slate-600 text-center';
+      durumEl.textContent = 'Kamera başlatılıyor… Ürünün arkasındaki barkodu okut.';
+
+      // Modal DOM'da çizildikten sonra başlat (0x0 boyut hatasını önler)
+      await new Promise(r => setTimeout(r, 120));
+
+      try {
+        const formatlar = (typeof Html5QrcodeSupportedFormats !== 'undefined')
+          ? [
+              Html5QrcodeSupportedFormats.EAN_13,
+              Html5QrcodeSupportedFormats.EAN_8,
+              Html5QrcodeSupportedFormats.UPC_A,
+              Html5QrcodeSupportedFormats.UPC_E,
+              Html5QrcodeSupportedFormats.CODE_128
+            ]
+          : undefined;
+
+        barkodTarayici = formatlar
+          ? new Html5Qrcode('barkodReader', { formatsToSupport: formatlar, verbose: false })
+          : new Html5Qrcode('barkodReader', { verbose: false });
+
+        const config = { fps: 10, qrbox: { width: 250, height: 130 }, aspectRatio: 1.5 };
+        const onScan = async (decodedText) => {
+          if (barkodIsleniyor) return;
+          barkodIsleniyor = true;
+          await barkodSorgula(decodedText);
+        };
+
+        try {
+          await barkodTarayici.start({ facingMode: 'environment' }, config, onScan, () => {});
+        } catch (envErr) {
+          // Bilgisayar / tek kameralı cihazlar için fallback
+          const kameralar = await Html5Qrcode.getCameras();
+          if (kameralar && kameralar.length > 0) {
+            await barkodTarayici.start(kameralar[0].id, config, onScan, () => {});
+          } else {
+            throw envErr;
+          }
+        }
+      } catch (err) {
+        durumEl.className = 'text-[11px] text-rose-600 text-center font-medium';
+        durumEl.textContent = 'Kamera açılamadı. İzin verip "Kamerayı Yenile"ye bas veya yukarıya barkod numarasını yaz.';
+      }
+    }
+
+    async function barkodYenidenBaslat() {
+      await barkodAc();
+    }
+
+    async function manuelBarkodAra() {
+      const inp = document.getElementById('manuelBarkodInput');
+      const kod = (inp?.value || '').trim().replace(/\D/g, '');
+      if (kod.length < 6) {
+        const durumEl = document.getElementById('barkodDurum');
+        if (durumEl) {
+          durumEl.className = 'text-[11px] text-amber-700 text-center font-medium';
+          durumEl.textContent = 'Lütfen en az 6 haneli geçerli bir barkod numarası gir.';
+        }
+        return;
+      }
+      if (inp) inp.value = '';
+      await barkodSorgula(kod);
     }
 
     async function barkodSorgula(barkod) {
       const barkodDurum = document.getElementById('barkodDurum');
       const fotoDurum = document.getElementById('fotoDurum');
+      barkodDurum.className = 'text-[11px] text-sky-700 text-center font-medium';
       barkodDurum.textContent = `Barkod okundu (${barkod}) · Open Food Facts sorgulanıyor…`;
+
       try {
         const resp = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barkod)}.json`);
         const data = await resp.json();
         if (data.status !== 1 || !data.product) {
-          barkodDurum.textContent = 'Ürün veritabanında bulunamadı.';
-          barkodIsleniyor = false;
+          await barkodKapat();
+          basarisizTaramaGoster(`Barkod (${barkod}) veritabanında bulunamadı. Tekrar okutabilir veya isimle arayabilirsin.`);
           return;
         }
         const p = data.product;
@@ -509,153 +1394,247 @@
         const porsiyonKcal = Number(nut['energy-kcal_serving']) || 0;
         const yuzGramKcal = Number(nut['energy-kcal_100g']) || 0;
         const secilenKcal = Math.round(porsiyonKcal > 0 ? porsiyonKcal : yuzGramKcal);
+
         await barkodKapat();
+
         if (secilenKcal > 0) {
-          const el = document.getElementById('alinan');
-          el.value = Math.min(4000, Number(el.value) + secilenKcal);
+          taramaSifirla(false);
+          const tamAd = `${marka}${ad}`.trim();
+          ogunEkle(tamAd, secilenKcal, 'Barkod');
           fotoDurum.className = 'text-[11px] text-emerald-700 font-semibold';
-          fotoDurum.textContent = `✓ Barkod: ${marka}${ad} = +${secilenKcal} kcal eklendi.`;
-          guncelle();
+          fotoDurum.textContent = `✓ Barkod: ${tamAd} (+${secilenKcal} kcal) günlük toplama eklendi.`;
+        } else {
+          basarisizTaramaGoster(`"${marka}${ad}" bulundu ancak kalori bilgisi eksik.`);
         }
       } catch (err) {
-        barkodDurum.textContent = 'Sorgu başarısız oldu.';
-        barkodIsleniyor = false;
+        await barkodKapat();
+        basarisizTaramaGoster('Barkod sorgusu sırasında bağlantı hatası oluştu. Lütfen tekrar dene.');
       }
     }
 
-    // CANLI KAMERA & MOBILENET
+    // CANLI KAMERA & MOBILENET (API KEY'SİZ DOĞRUDAN ÇALIŞIR)
     let kameraAkisi = null;
-    async function kameraAc() {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        document.getElementById('yedekKameraInput').click();
-        return;
+    let analizDevamEdiyor = false;
+
+    async function kameraKapat() {
+      const modal = document.getElementById('kameraModal');
+      const video = document.getElementById('kameraVideo');
+      if (modal) modal.classList.add('hidden');
+      if (kameraAkisi) {
+        kameraAkisi.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+        kameraAkisi = null;
       }
-      try {
-        kameraAkisi = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-        document.getElementById('kameraVideo').srcObject = kameraAkisi;
-        document.getElementById('kameraModal').classList.remove('hidden');
-      } catch (err) {
-        document.getElementById('yedekKameraInput').click();
+      if (video) {
+        try { video.pause(); } catch (e) {}
+        video.srcObject = null;
       }
     }
-    function kameraKapat() {
-      document.getElementById('kameraModal').classList.add('hidden');
-      if (kameraAkisi) { kameraAkisi.getTracks().forEach(t => t.stop()); kameraAkisi = null; }
+
+    async function kameraAc() {
+      await barkodKapat();
+      await kameraKapat();
+      document.getElementById('tekrarDeneKutu').classList.add('hidden');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        const yedek = document.getElementById('yedekKameraInput');
+        yedek.value = '';
+        yedek.click();
+        return;
+      }
+
+      const modalDurum = document.getElementById('kameraModalDurum');
+      if (modalDurum) modalDurum.textContent = 'Kamera açılıyor…';
+
+      try {
+        kameraAkisi = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        const video = document.getElementById('kameraVideo');
+        video.srcObject = kameraAkisi;
+        document.getElementById('kameraModal').classList.remove('hidden');
+        try { await video.play(); } catch (e) {}
+        if (modalDurum) modalDurum.textContent = 'Öğünü çerçeveye alıp "Fotoğrafı Çek" butonuna bas.';
+      } catch (err) {
+        await kameraKapat();
+        const yedek = document.getElementById('yedekKameraInput');
+        yedek.value = '';
+        yedek.click();
+      }
     }
 
     const YEMEK_SOZLUK = [
+      { keys: ['water bottle', 'water jug', 'pitcher', 'carafe'], ad: 'Su Şişesi / Su (500 ml)', kcal: 0, not: '💧 Harika, 0 kcal!' },
+      { keys: ['pop bottle', 'soda bottle', 'beer bottle', 'wine bottle'], ad: 'Şişe İçecek (330 ml)', kcal: 140 },
+      { keys: ['tea', 'teapot'], ad: 'Çay (Şekersiz)', kcal: 0, not: '🍵 0 kcal — şekersiz çay.' },
+      { keys: ['espresso', 'coffee', 'latte', 'cappuccino', 'coffee mug', 'coffeepot'], ad: 'Kahve / Sıcak İçecek', kcal: 85 },
+      { keys: ['cup', 'goblet', 'beaker'], ad: 'Bardak İçecek (Tahmini)', kcal: 60 },
       { keys: ['pizza'], ad: 'Pizza (1 Büyük Dilim)', kcal: 285 },
       { keys: ['cheeseburger', 'hamburger', 'burger'], ad: 'Burger / Cheeseburger', kcal: 540 },
       { keys: ['french fries', 'fries'], ad: 'Patates Kızartması', kcal: 365 },
-      { keys: ['sandwich', 'bagel', 'pretzel'], ad: 'Sandviç / Simit', kcal: 380 },
-      { keys: ['spaghetti', 'carbonara', 'pasta'], ad: 'Makarna', kcal: 420 },
-      { keys: ['salad', 'caesar salad', 'broccoli'], ad: 'Salata / Sebze Tabağı', kcal: 210 },
-      { keys: ['banana'], ad: 'Muz', kcal: 105 },
-      { keys: ['apple', 'granny smith'], ad: 'Elma', kcal: 95 },
+      { keys: ['sandwich', 'bagel', 'pretzel', 'hotdog', 'french loaf', 'bakery', 'dough', 'burrito'], ad: 'Sandviç / Simit / Ekmek Ürünü', kcal: 360 },
+      { keys: ['spaghetti', 'carbonara', 'pasta', 'noodle'], ad: 'Makarna', kcal: 420 },
+      { keys: ['soup', 'consomme', 'hot pot', 'bowl', 'ladle'], ad: 'Çorba / Kâse Yemeği', kcal: 240 },
+      { keys: ['salad', 'caesar salad', 'broccoli', 'cucumber', 'bell pepper', 'cabbage', 'cauliflower', 'zucchini', 'mushroom', 'artichoke'], ad: 'Salata / Sebze Tabağı', kcal: 190 },
+      { keys: ['rice', 'pilaf', 'plate', 'tray', 'stew', 'meat loaf', 'mashed potato', 'guacamole', 'potpie'], ad: 'Ev Yemeği / Ana Öğün Tabağı', kcal: 410 },
+      { keys: ['banana'], ad: 'Muz (1 Orta Boy)', kcal: 105 },
+      { keys: ['apple', 'granny smith'], ad: 'Elma (1 Orta Boy)', kcal: 95 },
       { keys: ['orange', 'mandarin', 'lemon'], ad: 'Portakal / Mandalina', kcal: 65 },
-      { keys: ['strawberry', 'raspberry'], ad: 'Çilek', kcal: 70 },
-      { keys: ['chocolate', 'cake', 'muffin', 'donut', 'cookie', 'pie'], ad: 'Tatlı / Çikolata', kcal: 390 },
-      { keys: ['espresso', 'coffee', 'latte', 'cappuccino'], ad: 'Kahve', kcal: 140 },
-      { keys: ['tea'], ad: 'Çay', kcal: 5 }
+      { keys: ['strawberry', 'raspberry', 'pomegranate', 'fig', 'pineapple', 'corn'], ad: 'Meyve Porsiyonu', kcal: 85 },
+      { keys: ['chocolate', 'cake', 'muffin', 'donut', 'cookie', 'pie', 'ice cream', 'waffle', 'trifle', 'confectionery'], ad: 'Tatlı / Çikolata', kcal: 380 }
     ];
 
     let mobilenetModel = null;
-    async function fotoyuAnalizEt() {
+
+    // ONAYLI AI FOTO (OTOMATİK YANLIŞ EKLEME KAPALI)
+    let aktifPorsiyonCarpan = 1;
+    let sonAiAdaylar = [];
+
+    function porsiyonCarpanSec(carpan, btnEl) {
+      aktifPorsiyonCarpan = carpan;
+      document.querySelectorAll('.porsiyon-btn').forEach(b => {
+        b.className = 'porsiyon-btn px-2 py-0.5 rounded-lg bg-white border border-sky-200 text-slate-600';
+      });
+      if (btnEl) btnEl.className = 'porsiyon-btn px-2 py-0.5 rounded-lg bg-sky-600 text-white';
+      aiAdaylariCiz(sonAiAdaylar);
+    }
+
+    function aiAdaylariCiz(adaylar) {
+      const listeEl = document.getElementById('aiAdayListesi');
+      if (!listeEl) return;
+      listeEl.innerHTML = '';
+      adaylar.forEach(a => {
+        const hesapKcal = Math.round(a.kcal * aktifPorsiyonCarpan);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full flex items-center justify-between gap-2 bg-white hover:bg-emerald-50 border border-sky-200 rounded-xl px-3 py-2 text-[11px] transition';
+        btn.innerHTML = `<span class="font-bold text-slate-800">${a.ad} <span class="text-[10px] text-slate-400 font-normal">(%${a.oran})</span></span><span class="font-bold text-emerald-600">${hesapKcal === 0 ? '0 kcal' : `+${hesapKcal} kcal`} · Ekle</span>`;
+        btn.onclick = () => {
+          const etiket = aktifPorsiyonCarpan === 1 ? a.ad : `${a.ad} (${aktifPorsiyonCarpan}x)`;
+          ogunEkle(etiket, hesapKcal, 'AI Foto (Onaylı)');
+          document.getElementById('aiOnayKutu').classList.add('hidden');
+          const durumEl = document.getElementById('fotoDurum');
+          durumEl.className = 'text-[11px] text-emerald-700 font-semibold';
+          durumEl.textContent = `✓ Onaylandı ve eklendi: ${etiket} (${hesapKcal === 0 ? '0 kcal' : `+${hesapKcal} kcal`})`;
+        };
+        listeEl.appendChild(btn);
+      });
+    }
+
+    async function fotoyuAnalizEt(dataUrl) {
+      if (analizDevamEdiyor) return;
+      analizDevamEdiyor = true;
+
       const durumEl = document.getElementById('fotoDurum');
       const onizleme = document.getElementById('fotoOnizleme');
-      await new Promise(r => (onizleme.complete && onizleme.naturalWidth > 0) ? r() : (onizleme.onload = r));
-      if (typeof mobilenet === 'undefined') {
-        durumEl.textContent = 'Görsel tanıma modeli yüklenemedi.';
-        return;
-      }
+      const onayKutu = document.getElementById('aiOnayKutu');
+      document.getElementById('tekrarDeneKutu').classList.add('hidden');
+      document.getElementById('urunAramaSonuc')?.classList.add('hidden');
+      if (onayKutu) onayKutu.classList.add('hidden');
+
       try {
+        await new Promise((resolve, reject) => {
+          onizleme.onload = () => resolve();
+          onizleme.onerror = () => reject(new Error('Görsel yüklenemedi'));
+          onizleme.src = dataUrl;
+          onizleme.classList.remove('hidden');
+        });
+
+        if (typeof mobilenet === 'undefined') {
+          basarisizTaramaGoster('Görsel model henüz hazır değil. Birkaç saniye bekleyip tekrar dene veya aşağıdan kategori seç.');
+          return;
+        }
+
         durumEl.className = 'text-[11px] text-sky-700 font-medium';
-        durumEl.textContent = mobilenetModel ? '⏳ Görsel analiz ediliyor…' : '⏳ Model yükleniyor…';
+        durumEl.textContent = mobilenetModel ? '⏳ Görsel analiz ediliyor…' : '⏳ Yerel görsel model yükleniyor…';
+
         if (!mobilenetModel) mobilenetModel = await mobilenet.load({ version: 2, alpha: 1.0 });
-        const tahminler = await mobilenetModel.classify(onizleme, 2);
+        const tahminler = await mobilenetModel.classify(onizleme, 5);
+
+        const adaylar = [];
+        const gorulen = new Set();
+
         for (const t of tahminler) {
-          if (t.probability < 0.25) continue;
+          if (t.probability < 0.30) continue; // Düşük güvenli yanlış tahminleri reddet
           const label = t.className.toLowerCase();
           for (const item of YEMEK_SOZLUK) {
-            if (item.keys.some(k => label.includes(k))) {
-              const el = document.getElementById('alinan');
-              el.value = Math.min(4000, Number(el.value) + item.kcal);
-              durumEl.className = 'text-[11px] text-emerald-700 font-semibold';
-              durumEl.textContent = `✓ Algılanan: ${item.ad} ≈ +${item.kcal} kcal (%${Math.round(t.probability * 100)} güven).`;
-              guncelle();
-              return;
+            if (!gorulen.has(item.ad) && item.keys.some(k => label.includes(k))) {
+              gorulen.add(item.ad);
+              adaylar.push({ ad: item.ad, kcal: item.kcal, oran: Math.round(t.probability * 100) });
+              if (adaylar.length >= 3) break;
             }
           }
+          if (adaylar.length >= 3) break;
         }
-        durumEl.className = 'text-[11px] text-amber-700 font-medium';
-        durumEl.textContent = 'Emin olamadım. Paketli ürünse "Barkod Okut" kullan.';
+
+        if (adaylar.length > 0) {
+          sonAiAdaylar = adaylar;
+          aktifPorsiyonCarpan = 1;
+          aiAdaylariCiz(adaylar);
+          if (onayKutu) onayKutu.classList.remove('hidden');
+          durumEl.className = 'text-[11px] text-sky-700 font-semibold';
+          durumEl.textContent = '👀 Olası eşleşmeler bulundu — aşağıdan seçip onaylamadan eklenmez.';
+          return;
+        }
+
+        const enYakin = tahminler && tahminler[0] ? `${tahminler[0].className.split(',')[0]} (%${Math.round(tahminler[0].probability * 100)})` : 'belirsiz';
+        basarisizTaramaGoster(`Yeterince emin olamadım (en yakın: "${enYakin}"). Yanlış kalori eklenmemesi için aşağıdan seçebilir veya barkod okutabilirsin.`);
       } catch (e) {
-        durumEl.textContent = 'Görsel analiz edilemedi.';
+        basarisizTaramaGoster('Görsel işlenirken bir sorun oluştu. Tekrar fotoğraf çekebilir veya kategori seçebilirsin.');
+      } finally {
+        analizDevamEdiyor = false;
       }
     }
 
-    function fotoCek() {
+    async function fotoCek() {
       const video = document.getElementById('kameraVideo');
       const canvas = document.getElementById('kameraCanvas');
-      canvas.width = video.videoWidth || 640;
-      canvas.height = video.videoHeight || 480;
+      if (!video || !video.videoWidth || !video.videoHeight) {
+        const modalDurum = document.getElementById('kameraModalDurum');
+        if (modalDurum) modalDurum.textContent = 'Kamera görüntüsü henüz hazır değil, 1 saniye bekleyip tekrar bas.';
+        return;
+      }
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
       canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-      const onizleme = document.getElementById('fotoOnizleme');
-      onizleme.src = canvas.toDataURL('image/jpeg', 0.85);
-      onizleme.classList.remove('hidden');
-      kameraKapat();
-      fotoyuAnalizEt();
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      await kameraKapat();
+      await fotoyuAnalizEt(dataUrl);
     }
 
     function fotoIsle(input) {
       if (input.files && input.files[0]) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const onizleme = document.getElementById('fotoOnizleme');
-          onizleme.src = e.target.result;
-          onizleme.classList.remove('hidden');
-          fotoyuAnalizEt();
-        };
-        reader.readAsDataURL(input.files[0]);
+        const file = input.files[0];
         input.value = '';
+        const reader = new FileReader();
+        reader.onload = (e) => { fotoyuAnalizEt(e.target.result); };
+        reader.onerror = () => { basarisizTaramaGoster('Dosya okunamadı. Lütfen başka bir fotoğraf seç.'); };
+        reader.readAsDataURL(file);
       }
     }
 
     document.getElementById('galeriInput').addEventListener('change', (e) => fotoIsle(e.target));
     document.getElementById('yedekKameraInput').addEventListener('change', (e) => fotoIsle(e.target));
     document.getElementById('ornekYemekBtn').addEventListener('click', () => {
-      const el = document.getElementById('alinan');
-      el.value = Math.min(4000, Number(el.value) + 380);
-      document.getElementById('fotoDurum').textContent = 'Örnek öğün eklendi (+380 kcal).';
-      guncelle();
+      document.getElementById('tekrarDeneKutu').classList.add('hidden');
+      ogunEkle('Örnek Dengeli Tabak', 380, 'Hızlı Ekle');
+      const durumEl = document.getElementById('fotoDurum');
+      durumEl.className = 'text-[11px] text-emerald-700 font-semibold';
+      durumEl.textContent = '✓ Örnek Dengeli Tabak (+380 kcal) günlük toplama eklendi.';
     });
-
-    const bildirimMesajlari = [
-      'Bugün 10 dakikalık kısa bir esneme iyi gelebilir.',
-      'Su içmek için küçük bir mola ister misin?',
-      'Kendini suçlamadan dengeli bir öğünle devam etmek yeterli.'
-    ];
-    let bildirimIndex = 0;
-    function bildirimGoster(ozel) {
-      const toast = document.getElementById('bildirimToast');
-      document.getElementById('bildirimIcerik').textContent = ozel || bildirimMesajlari[bildirimIndex++ % bildirimMesajlari.length];
-      toast.classList.remove('hidden');
-      clearTimeout(window._bildirimTimer);
-      window._bildirimTimer = setTimeout(() => toast.classList.add('hidden'), 4500);
-    }
 
     let sonVeri = {};
     function girdiOku() {
       return {
-        kilo: Number(document.getElementById('kilo').value),
-        boy: Number(document.getElementById('boy').value),
-        yag: Number(document.getElementById('yag').value),
-        kas: Number(document.getElementById('kas').value),
-        alinan: Number(document.getElementById('alinan').value),
-        harcama: Number(document.getElementById('harcama').value),
-        stres: Number(document.getElementById('stres').value),
-        uyku: Number(document.getElementById('uyku').value),
-        acliksiz: Number(document.getElementById('acliksiz').value),
+        kilo: Number(document.getElementById('kilo').value) || 0,
+        boy: Number(document.getElementById('boy').value) || 0,
+        yag: Number(document.getElementById('yag').value) || 0,
+        kas: Number(document.getElementById('kas').value) || 0,
+        alinan: Number(document.getElementById('alinan').value) || 0,
+        harcama: Number(document.getElementById('harcama').value) || 0,
+        stres: Number(document.getElementById('stres').value) || 0,
+        uyku: Number(document.getElementById('uyku').value) || 0,
+        acliksiz: Number(document.getElementById('acliksiz').value) || 0,
         sucluluk: document.getElementById('sucluluk').checked,
         tartiKaygi: document.getElementById('tartiKaygi').checked,
         geceYeme: document.getElementById('geceYeme').checked
@@ -663,24 +1642,39 @@
     }
 
     function verileriKaydet(v) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(v)); } catch (e) {} }
-    function verileriYukle() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const v = JSON.parse(raw);
-        ['kilo','boy','yag','kas','alinan','harcama','stres','uyku','acliksiz'].forEach(k => { if (v[k] !== undefined) document.getElementById(k).value = v[k]; });
-        ['sucluluk','tartiKaygi','geceYeme'].forEach(k => { if (v[k] !== undefined) document.getElementById(k).checked = v[k]; });
-      } catch (e) {}
+    function alanlariSifirla() {
+      ['kilo','boy','yag','kas','alinan','harcama','stres','uyku','acliksiz'].forEach(k => {
+        const el = document.getElementById(k);
+        if (el) el.value = '';
+      });
+      ['sucluluk','tartiKaygi','geceYeme'].forEach(k => {
+        const el = document.getElementById(k);
+        if (el) el.checked = false;
+      });
     }
-    function verileriSifirla() { localStorage.removeItem(STORAGE_KEY); senaryoYukle('yuksek'); }
+
+    function verileriSifirla() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(OGUN_STORAGE_KEY);
+      } catch (e) {}
+      gunlukOgunler = [];
+      alanlariSifirla();
+      taramaSifirla(false);
+      ogunListesiniCiz();
+      guncelle();
+    }
+
     function aiAyarKaydet() {
+      const key = (document.getElementById('apiKeyInput')?.value || '').trim();
       try {
         localStorage.setItem(AI_KEY_STORAGE, JSON.stringify({
           provider: document.getElementById('aiProviderSelect').value,
-          key: document.getElementById('apiKeyInput').value.trim()
+          key
         }));
       } catch (e) {}
     }
+
     function aiAyarYukle() {
       try {
         const raw = localStorage.getItem(AI_KEY_STORAGE);
@@ -693,11 +1687,14 @@
 
     function aiAc(platform) {
       const d = sonVeri && sonVeri.bmi ? sonVeri : guvenliHesapla(girdiOku());
-      const prompt = `HELTYA verilerimi yorumla: Kilo ${d.kilo}kg, Boy ${d.boy}cm, BMI ${d.bmi}, Net ${d.net} kcal, Risk ${d.risk}/100.`;
+      const ogunMetin = gunlukOgunler.length > 0
+        ? ` Bugün eklenen öğünler: ${gunlukOgunler.map(x => `${x.ad} (${x.kcal} kcal)`).join(', ')}.`
+        : '';
+      const prompt = `HELTYA verilerimi yorumla ve tabak porsiyon önerisi ver: Kilo ${d.kilo}kg, Boy ${d.boy}cm, BMI ${d.bmi}, Net ${d.net} kcal, Risk ${d.risk}/100.${ogunMetin}`;
       if (navigator.clipboard) navigator.clipboard.writeText(prompt).catch(() => {});
       if (platform === 'chatgpt') window.open(`https://chatgpt.com/?q=${encodeURIComponent(prompt)}`, '_blank');
       else if (platform === 'claude') window.open(`https://claude.ai/new?q=${encodeURIComponent(prompt)}`, '_blank');
-      else { bildirimGoster('Özet kopyalandı, Gemini açılıyor.'); window.open('https://gemini.google.com/app', '_blank'); }
+      else { bildirimGoster('Özet kopyalandı, Gemini açılıyor.', 'HELTYA AI Koç'); window.open('https://gemini.google.com/app', '_blank'); }
     }
 
     function senaryoYukle(tip) {
@@ -735,38 +1732,47 @@
       document.getElementById('stresVal').textContent = `${d.stres} / 10`;
       document.getElementById('uykuVal').textContent = `${d.uyku} saat`;
       document.getElementById('acliksizVal').textContent = `${d.acliksiz} kez`;
-      document.getElementById('bmiVal').textContent = d.bmi;
+
+      const bmiYazi = d.bmi > 0 ? d.bmi : '—';
+      document.getElementById('bmiVal').textContent = bmiYazi;
       document.getElementById('bmiDurum').textContent = d.bmiMetin;
-      document.getElementById('kpiBmi').textContent = d.bmi;
+      document.getElementById('kpiBmi').textContent = bmiYazi;
       document.getElementById('kpiBmiEtiket').textContent = d.bmiMetin;
 
       const netEl = document.getElementById('netKaloriVal');
       netEl.textContent = `${d.net > 0 ? '+' : ''}${d.net} kcal`;
-      netEl.className = `text-xl font-bold mt-1 ${Math.abs(d.net) > 450 ? 'text-rose-600' : 'text-emerald-600'}`;
+      netEl.className = `text-2xl font-extrabold mt-1 tabular-nums ${Math.abs(d.net) > 450 ? 'text-rose-600' : 'text-emerald-600'}`;
       document.getElementById('netKaloriEtiket').textContent = d.net > 0 ? 'Fazla (tahmini)' : d.net < 0 ? 'Açık (tahmini)' : 'Dengede';
       document.getElementById('riskSkorVal').textContent = `${d.risk} / 100`;
       document.getElementById('riskSeviye').textContent = d.riskSeviye;
       document.getElementById('kpiUyku').textContent = d.uyku;
       document.getElementById('kpiStres').textContent = d.stres;
 
+      porsiyonKartiniGuncelle(d);
+
       const uyariKart = document.getElementById('uyariKart');
       const rozetAlani = document.getElementById('oruntuRozetler');
       rozetAlani.innerHTML = '';
       if (d.oruntuler.length > 0) {
-        uyariKart.className = 'rounded-2xl border border-rose-200 bg-rose-50 p-4 print-card';
+        uyariKart.className = 'clay-3d rounded-3xl border border-rose-200 bg-gradient-to-br from-rose-50/95 via-white to-rose-50/70 p-5 print-card';
+        document.getElementById('uyariBaslik').className = 'text-sm font-bold text-rose-900';
         document.getElementById('uyariBaslik').textContent = `${d.oruntuler.length} Davranışsal Risk Örüntüsü Gözlemlendi (Tanı Değildir)`;
         d.oruntuler.forEach(o => {
           const span = document.createElement('span');
-          span.className = 'px-2.5 py-0.5 rounded-full bg-white text-rose-700 border border-rose-200 text-[11px] font-semibold';
+          span.className = 'px-3 py-1 rounded-full bg-white text-rose-700 border border-rose-200 shadow-sm text-[11px] font-bold';
           span.textContent = o;
           rozetAlani.appendChild(span);
         });
-        document.getElementById('uyariMetin').textContent = `Fiziksel ölçümün (${d.bmi} — ${d.bmiMetin}) tek başına yeterli değildir.`;
+        document.getElementById('uyariMetin').className = 'text-xs text-rose-900/80 mt-2 leading-relaxed';
+        document.getElementById('uyariMetin').textContent = `Fiziksel ölçümün (${d.bmi > 0 ? d.bmi : '—'} — ${d.bmiMetin}) tek başına yeterli değildir.`;
       } else {
-        uyariKart.className = 'rounded-2xl border border-emerald-200 bg-emerald-50 p-4 print-card';
+        uyariKart.className = 'clay-3d rounded-3xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/90 via-white to-teal-50/60 p-5 print-card';
+        document.getElementById('uyariBaslik').className = 'text-sm font-bold text-emerald-950';
         document.getElementById('uyariBaslik').textContent = 'Belirgin Risk Örüntüsü Gözlemlenmedi';
-        document.getElementById('uyariMetin').textContent = 'Beyanların dengeli görünüyor.';
+        document.getElementById('uyariMetin').className = 'text-xs text-slate-600 mt-2 leading-relaxed';
+        document.getElementById('uyariMetin').textContent = 'Manuel verilerini girdiğinde veya öğün tarattığında davranışsal örüntüler burada canlı analiz edilir.';
       }
+      if (typeof bioOrbGuncelle === 'function') bioOrbGuncelle(d);
 
       if (healthChart) {
         healthChart.data.datasets[0].data = [d.alinan, d.harcama, d.risk * 25];
@@ -801,12 +1807,210 @@
       else { box.classList.add('bg-slate-100', 'text-slate-700'); box.textContent = 'Sorun değil, yarın devam ederiz.'; }
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    function baslat() {
+      if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
       aiAyarYukle();
-      verileriYukle();
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(OGUN_STORAGE_KEY);
+      } catch (e) {}
+      gunlukOgunler = [];
+      alanlariSifirla();
+      ogunListesiniCiz();
       grafikleriBaslat();
       guncelle();
-    });
+      duoArayuzGuncelle();
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', baslat);
+    } else {
+      baslat();
+    }
+
+    // THREE.JS WEBGL 3D HEYKEL & SÜRÜKLE-DÖNDÜR MOTORU
+    let threeState = { targetHex: 0x10b981, emissiveHex: 0x047857, speed: 1.0 };
+
+    function bioOrbGuncelle(d) {
+      const orbRisk = document.getElementById('orbRiskNum');
+      const orbDurum = document.getElementById('orbRiskLabel');
+      const orbKcal = document.getElementById('orbKcalVal');
+      const orbBmi = document.getElementById('orbBmiVal');
+      const badge = document.getElementById('hero3dStatusBadge');
+
+      if (orbRisk) orbRisk.textContent = `${d.risk}/100`;
+      if (orbDurum) orbDurum.textContent = d.riskSeviye;
+      if (orbKcal) orbKcal.textContent = `${d.alinan} kcal`;
+      if (orbBmi) orbBmi.textContent = d.bmi > 0 ? `BMI ${d.bmi}` : 'BMI —';
+
+      if (d.risk >= 65) {
+        threeState = { targetHex: 0xf43f5e, emissiveHex: 0x9f1239, speed: 1.85 };
+        if (badge) badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold shadow-sm';
+      } else if (d.risk >= 35) {
+        threeState = { targetHex: 0xf59e0b, emissiveHex: 0xb45309, speed: 1.35 };
+        if (badge) badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold shadow-sm';
+      } else {
+        threeState = { targetHex: 0x10b981, emissiveHex: 0x047857, speed: 0.95 };
+        if (badge) badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold shadow-sm';
+      }
+    }
+
+    (function initRealThreeJSStage() {
+      const container = document.getElementById('threeHeroStage');
+      if (!container) return;
+
+      function startScene() {
+        if (typeof THREE === 'undefined') { setTimeout(startScene, 120); return; }
+
+        const scene = new THREE.Scene();
+        const width = container.clientWidth || 340;
+        const height = container.clientHeight || 280;
+
+        const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+        camera.position.set(0, 0.25, 5.2);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(width, height);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.15;
+        container.innerHTML = '';
+        container.appendChild(renderer.domElement);
+
+        scene.add(new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.35));
+        const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
+        keyLight.position.set(4, 6, 5);
+        scene.add(keyLight);
+
+        const rimEmerald = new THREE.PointLight(0x34d399, 2.2, 14);
+        rimEmerald.position.set(-4, -2, 3);
+        scene.add(rimEmerald);
+
+        const rimViolet = new THREE.PointLight(0x818cf8, 2.0, 14);
+        rimViolet.position.set(4, -3, -2);
+        scene.add(rimViolet);
+
+        const rig = new THREE.Group();
+        scene.add(rig);
+
+        const knotMat = new THREE.MeshPhysicalMaterial({
+          color: 0x10b981, emissive: 0x047857, emissiveIntensity: 0.18,
+          metalness: 0.18, roughness: 0.14, clearcoat: 1.0, clearcoatRoughness: 0.08, reflectivity: 0.95
+        });
+        const knotMesh = new THREE.Mesh(new THREE.TorusKnotGeometry(0.95, 0.30, 140, 28, 2, 3), knotMat);
+        rig.add(knotMesh);
+
+        const ring1 = new THREE.Mesh(
+          new THREE.TorusGeometry(1.75, 0.032, 20, 100),
+          new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, metalness: 0.45, roughness: 0.15, transparent: true, opacity: 0.72, clearcoat: 1.0 })
+        );
+        ring1.rotation.x = Math.PI * 0.36;
+        ring1.rotation.y = Math.PI * 0.12;
+        rig.add(ring1);
+
+        const ring2 = new THREE.Mesh(
+          new THREE.TorusGeometry(2.05, 0.024, 20, 100),
+          new THREE.MeshPhysicalMaterial({ color: 0xa78bfa, metalness: 0.45, roughness: 0.15, transparent: true, opacity: 0.65, clearcoat: 1.0 })
+        );
+        ring2.rotation.x = -Math.PI * 0.28;
+        ring2.rotation.y = Math.PI * 0.35;
+        rig.add(ring2);
+
+        const sats = [
+          { color: 0x06b6d4, radius: 1.75, speed: 0.9, offset: 0, tilt: 0.5 },
+          { color: 0x8b5cf6, radius: 2.05, speed: -0.7, offset: 2.1, tilt: -0.6 },
+          { color: 0xf59e0b, radius: 1.55, speed: 1.15, offset: 4.2, tilt: 0.9 }
+        ].map(s => {
+          const m = new THREE.Mesh(
+            new THREE.SphereGeometry(0.14, 28, 28),
+            new THREE.MeshPhysicalMaterial({ color: s.color, metalness: 0.25, roughness: 0.1, clearcoat: 1.0 })
+          );
+          rig.add(m);
+          return { mesh: m, ...s };
+        });
+
+        const pCount = 90;
+        const pPos = new Float32Array(pCount * 3);
+        for (let i = 0; i < pCount; i++) {
+          const r = 2.1 + Math.random() * 1.9;
+          const th = Math.random() * Math.PI * 2;
+          const ph = Math.acos(2 * Math.random() - 1);
+          pPos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+          pPos[i * 3 + 1] = r * Math.sin(ph) * Math.sin(th);
+          pPos[i * 3 + 2] = r * Math.cos(ph);
+        }
+        const pGeo = new THREE.BufferGeometry();
+        pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+        const pMat = new THREE.PointsMaterial({ color: 0x10b981, size: 0.045, transparent: true, opacity: 0.55 });
+        const particles = new THREE.Points(pGeo, pMat);
+        rig.add(particles);
+
+        let dragging = false, prevX = 0, prevY = 0, velX = 0, velY = 0;
+        const dom = renderer.domElement;
+        dom.style.cursor = 'grab';
+        dom.addEventListener('pointerdown', (e) => { dragging = true; prevX = e.clientX; prevY = e.clientY; dom.style.cursor = 'grabbing'; });
+        window.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          velY = (e.clientX - prevX) * 0.008;
+          velX = (e.clientY - prevY) * 0.008;
+          prevX = e.clientX; prevY = e.clientY;
+          rig.rotation.y += velY;
+          rig.rotation.x = Math.max(-1.1, Math.min(1.1, rig.rotation.x + velX));
+        }, { passive: true });
+        window.addEventListener('pointerup', () => { dragging = false; dom.style.cursor = 'grab'; });
+
+        window.addEventListener('resize', () => {
+          const w = container.clientWidth, h = container.clientHeight;
+          if (!w || !h) return;
+          camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
+        });
+
+        const targetColor = new THREE.Color(), targetEmissive = new THREE.Color(), clock = new THREE.Clock();
+        function animate() {
+          requestAnimationFrame(animate);
+          const t = clock.getElapsedTime();
+          targetColor.setHex(threeState.targetHex);
+          targetEmissive.setHex(threeState.emissiveHex);
+          knotMat.color.lerp(targetColor, 0.04);
+          knotMat.emissive.lerp(targetEmissive, 0.04);
+          pMat.color.lerp(targetColor, 0.04);
+
+          if (!dragging) {
+            rig.rotation.y += 0.0055 * threeState.speed + velY;
+            rig.rotation.x += velX;
+            velX *= 0.94; velY *= 0.94;
+          }
+          knotMesh.rotation.x = Math.sin(t * 0.7) * 0.25;
+          const pulse = 1 + Math.sin(t * 2.1 * threeState.speed) * 0.032;
+          knotMesh.scale.set(pulse, pulse, pulse);
+          ring1.rotation.z = t * 0.35; ring2.rotation.z = -t * 0.28; particles.rotation.y = t * 0.08;
+          sats.forEach(s => {
+            const a = t * s.speed + s.offset;
+            s.mesh.position.set(Math.cos(a) * s.radius, Math.sin(a * 1.2) * 0.65 * s.tilt, Math.sin(a) * s.radius);
+          });
+          renderer.render(scene, camera);
+        }
+        animate();
+      }
+
+      startScene();
+
+      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        document.querySelectorAll('[data-tilt]').forEach(card => {
+          card.addEventListener('pointermove', (e) => {
+            const r = card.getBoundingClientRect();
+            const px = (e.clientX - r.left) / r.width;
+            const py = (e.clientY - r.top) / r.height;
+            const rx = (0.5 - py) * 6;
+            const ry = (px - 0.5) * 6;
+            card.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-3px)`;
+          });
+          card.addEventListener('pointerleave', () => {
+            card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+          });
+        });
+      }
+    })();
   </script>
 </body>
 </html>
