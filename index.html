@@ -202,7 +202,7 @@
       <nav class="hidden lg:flex items-center gap-1.5 bg-slate-100/90 border border-white p-1.5 rounded-2xl text-xs shadow-inner">
         <button type="button" onclick="sekmeDegistir('ozet')" data-tab="ozet" class="tab-btn px-4 py-2 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 text-white shadow-[0_4px_0_#047857,0_10px_20px_-6px_rgba(16,185,129,0.5)] font-bold transition">📊 Özet</button>
         <button type="button" onclick="sekmeDegistir('ogun')" data-tab="ogun" class="tab-btn px-4 py-2 rounded-2xl text-slate-600 hover:text-slate-900 hover:bg-white/80 font-semibold transition">🍽️ Öğün & Kayıt</button>
-        <button type="button" onclick="sekmeDegistir('ai')" data-tab="ai" class="tab-btn px-4 py-2 rounded-2xl text-slate-600 hover:text-slate-900 hover:bg-white/80 font-semibold transition">🤖 AI Koç</button>
+        <button type="button" onclick="sekmeDegistir('ai')" data-tab="ai" class="tab-btn px-4 py-2 rounded-2xl text-slate-600 hover:text-slate-900 hover:bg-white/80 font-semibold transition">🤖 AI</button>
         <button type="button" onclick="sekmeDegistir('rapor')" data-tab="rapor" class="tab-btn px-4 py-2 rounded-2xl text-slate-600 hover:text-slate-900 hover:bg-white/80 font-semibold transition">📄 Rapor & Bilim</button>
       </nav>
 
@@ -217,21 +217,6 @@
     <div class="hidden print:block mb-4 border-b border-slate-300 pb-3">
       <h2 class="text-xl font-bold text-slate-900">HELTYA — Ön Değerlendirme & Gözlem Özeti (Tanı Değildir)</h2>
       <p class="text-xs text-slate-600 mt-0.5">Bu çıktı tıbbi teşhis veya reçete değildir.</p>
-    </div>
-
-    <!-- Duolingo Tarzı Günlük 3x Hatırlatma İzni -->
-    <div id="duoHatirlatmaBar" class="hidden clay-3d rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3 border-emerald-200 no-print">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl brand-3d text-white font-bold flex items-center justify-center shrink-0 text-sm">H</div>
-        <div>
-          <p class="text-xs font-bold text-slate-900">Günde 3 Kez Baskısız Hatırlatma (10:00 · 15:00 · 20:30)</p>
-          <p class="text-[11px] text-slate-600 mt-0.5">Suçluluk hissettirmeden gün içinde 3 nazik uyarı ile ritmini korumana yardımcı olalım.</p>
-        </div>
-      </div>
-      <div class="flex items-center gap-2 text-[11px] font-bold">
-        <button type="button" onclick="duoHatirlatmaAc()" class="px-4 py-2 rounded-2xl jelly-emerald text-white">Hatırlatmaları Aç</button>
-        <button type="button" onclick="duoHatirlatmaKapat()" class="px-3.5 py-2 rounded-2xl jelly-white text-slate-700">Şimdi Değil</button>
-      </div>
     </div>
 
     <!-- Hızlı Kontrol & İsteğe Bağlı Demo Barı -->
@@ -282,7 +267,7 @@
             <div class="flex flex-wrap gap-3 pt-1">
               <button type="button" onclick="sekmeDegistir('ogun')" class="px-5 py-3 rounded-2xl jelly-emerald text-white text-xs font-bold">🍽️ Veri Gir & Ürün Tarat</button>
               <button type="button" onclick="sekmeDegistir('ogun'); setTimeout(kameraAc, 120);" class="px-5 py-3 rounded-2xl jelly-sky text-white text-xs font-bold">📷 AI Kamera Aç</button>
-              <button type="button" onclick="sekmeDegistir('ai')" class="px-4 py-3 rounded-2xl jelly-white text-slate-800 text-xs font-bold">🤖 3 Rollü AI Koç</button>
+              <button type="button" onclick="sekmeDegistir('ai')" class="px-4 py-3 rounded-2xl jelly-white text-slate-800 text-xs font-bold">🤖 3 Rollü AI</button>
             </div>
           </div>
         </div>
@@ -354,14 +339,13 @@
         </div>
       </div>
 
-      <!-- Baskısız Hareket Hedefi -->
+      <!-- Baskısız Hareket Hedefi (Harici marka linki kaldırıldı) -->
       <div data-tilt class="clay-3d rounded-3xl p-5 no-print">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h3 class="text-sm font-bold text-slate-900">Günlük Baskısız Hareket Hedefi</h3>
             <p id="egzersizOneri" class="text-xs text-emerald-700 font-semibold mt-0.5">20 dk Hafif Tempolu Yürüyüş & Esneme</p>
           </div>
-          <a href="https://www.nike.com/ntc-app" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 hover:text-sky-900 bg-sky-50 border border-sky-200 px-3.5 py-2 rounded-2xl shadow-sm transition">Nike Training Club ↗</a>
         </div>
         <div class="grid grid-cols-3 gap-3 mt-3">
           <button type="button" onclick="gorevDurum('yaptim')" class="py-2.5 rounded-2xl jelly-emerald text-white text-xs font-bold">Yaptım</button>
@@ -524,23 +508,16 @@
           </div>
         </div>
 
-        <div class="pt-4 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-          <span id="duoDurumMetin" class="text-slate-500 font-medium">Günlük 3x Hatırlatma: Kapalı</span>
-          <div class="flex items-center gap-3">
-            <button type="button" onclick="duoOrnekTest()" class="text-emerald-700 hover:underline font-bold">Örnek Uyarıyı Gör</button>
-            <button type="button" onclick="duoDurumDegistir()" id="duoToggleBtn" class="text-slate-600 hover:text-emerald-700 underline font-semibold">Aç / Kapat</button>
-          </div>
-        </div>
-        <div class="pt-1"><button type="button" onclick="verileriSifirla()" class="text-[11px] text-slate-500 hover:text-rose-600 underline font-medium">Tüm manuel verileri ve öğünleri sıfırla (0)</button></div>
+        <div class="pt-4 border-t border-slate-200/70"><button type="button" onclick="verileriSifirla()" class="text-[11px] text-slate-500 hover:text-rose-600 underline font-medium">Tüm manuel verileri ve öğünleri sıfırla (0)</button></div>
       </div>
     </section>
 
-    <!-- SEKME 3: AI KOÇ -->
+    <!-- SEKME 3: AI -->
     <section id="tab-ai" class="tab-panel hidden space-y-5">
       <div class="clay-3d rounded-3xl p-5 space-y-4 print-card">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 class="text-base font-bold text-slate-900">3 Rollü AI Ajan & Uzman Yönlendirme Paneli</h3>
+            <h3 class="text-base font-bold text-slate-900">3 Rollü AI & Uzman Yönlendirme Paneli</h3>
             <p id="aiDurum" class="text-xs text-slate-500">Kural Tabanlı (Offline) Mod · API Key isteğe bağlıdır.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
@@ -559,7 +536,7 @@
             <p id="ajan1" class="text-xs text-slate-700 leading-relaxed"></p>
           </div>
           <div data-tilt class="ajan-kutu rounded-3xl bg-gradient-to-br from-emerald-50 to-white border border-emerald-200 p-4 shadow-sm">
-            <h4 class="text-xs font-bold text-emerald-900 mb-1.5">2. Yaşam Tarzı & Egzersiz Koçu</h4>
+            <h4 class="text-xs font-bold text-emerald-900 mb-1.5">2. Yaşam Tarzı & Hareket AI</h4>
             <p id="ajan2" class="text-xs text-slate-700 leading-relaxed"></p>
           </div>
           <div data-tilt class="ajan-kutu rounded-3xl bg-gradient-to-br from-amber-50 to-white border border-amber-200 p-4 shadow-sm">
@@ -605,7 +582,7 @@
   <nav class="lg:hidden fixed bottom-3 left-3 right-3 z-40 clay-3d rounded-3xl px-2 py-2 flex items-center justify-around no-print">
     <button type="button" onclick="sekmeDegistir('ozet')" data-tab="ozet" class="mobile-tab flex flex-col items-center gap-0.5 text-[11px] nav-active px-3.5 py-1.5 rounded-2xl bg-emerald-500/15 text-emerald-700 font-bold shadow-inner"><span class="text-base leading-none">📊</span><span>Özet</span></button>
     <button type="button" onclick="sekmeDegistir('ogun')" data-tab="ogun" class="mobile-tab flex flex-col items-center gap-0.5 text-[11px] text-slate-500 px-3.5 py-1.5 rounded-2xl font-medium"><span class="text-base leading-none">🍽️</span><span>Öğün</span></button>
-    <button type="button" onclick="sekmeDegistir('ai')" data-tab="ai" class="mobile-tab flex flex-col items-center gap-0.5 text-[11px] text-slate-500 px-3.5 py-1.5 rounded-2xl font-medium"><span class="text-base leading-none">🤖</span><span>AI Koç</span></button>
+    <button type="button" onclick="sekmeDegistir('ai')" data-tab="ai" class="mobile-tab flex flex-col items-center gap-0.5 text-[11px] text-slate-500 px-3.5 py-1.5 rounded-2xl font-medium"><span class="text-base leading-none">🤖</span><span>AI</span></button>
     <button type="button" onclick="sekmeDegistir('rapor')" data-tab="rapor" class="mobile-tab flex flex-col items-center gap-0.5 text-[11px] text-slate-500 px-3.5 py-1.5 rounded-2xl font-medium"><span class="text-base leading-none">📄</span><span>Rapor</span></button>
   </nav>
 
@@ -616,7 +593,6 @@
   <script>
     const STORAGE_KEY = 'heltya_state_v2';
     const AI_KEY_STORAGE = 'heltya_ai_config_v1';
-    const DUO_PREF_KEY = 'heltya_duo_hatirlatma_v1';
     const OGUN_STORAGE_KEY = 'heltya_ogunler_v1';
     const ids = ['kilo', 'boy', 'yag', 'kas', 'alinan', 'harcama', 'stres', 'uyku', 'acliksiz', 'sucluluk', 'tartiKaygi', 'geceYeme'];
 
@@ -627,14 +603,13 @@
       return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
     }
 
-    // DUOLINGO TARZI GÜNDE 3 KEZ BASKISIZ HATIRLATMA SİSTEMİ
+    // ARKA PLAN GÜNDE 3 KEZ BASKISIZ HATIRLATMA SİSTEMİ (BUTONSUZ / GÖRÜNMEZ)
     const DUO_SLOTLAR = [
       { id: 'sabah', saat: 10, dakika: 0, baslik: 'HELTYA · Sabah Check-in (10:00)', mesaj: 'Günaydın! Kendine 10 saniye ayırıp bir bardak su içmek ve güne sakin başlamak ister misin?' },
       { id: 'ogle', saat: 15, dakika: 0, baslik: 'HELTYA · Öğle Molası (15:00)', mesaj: 'Kısa bir mola zamanı: Öğününü suçluluk duymadan not edip 5 dakikalık bir esneme yapabilirsin.' },
       { id: 'aksam', saat: 20, dakika: 30, baslik: 'HELTYA · Akşam Kapanışı (20:30)', mesaj: 'Günü baskısız kapatıyoruz. Bugünkü stres ve uyku durumunu 1 dokunuşla güncellemek ister misin?' }
     ];
     let duoInterval = null;
-    let duoTestIndex = 0;
 
     function bugunAnahtar() {
       return `heltya_duo_sent_${bugunTarihStr()}`;
@@ -686,9 +661,7 @@
     }
 
     function duoSlotKontrolEt() {
-      let pref = '';
-      try { pref = localStorage.getItem(DUO_PREF_KEY) || ''; } catch (e) {}
-      if (pref !== 'on') return;
+      if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
 
       const simdi = new Date();
       const toplamDakika = simdi.getHours() * 60 + simdi.getMinutes();
@@ -710,57 +683,19 @@
       duoInterval = setInterval(duoSlotKontrolEt, 60000);
     }
 
-    function duoArayuzGuncelle() {
-      let pref = '';
-      try { pref = localStorage.getItem(DUO_PREF_KEY) || ''; } catch (e) {}
-      const bar = document.getElementById('duoHatirlatmaBar');
-      const durumEl = document.getElementById('duoDurumMetin');
-      const toggleBtn = document.getElementById('duoToggleBtn');
+    function duoArkaPlanBaslat() {
+      if (typeof Notification === 'undefined') return;
 
-      if (pref === 'on') {
-        if (bar) bar.classList.add('hidden');
-        if (durumEl) durumEl.textContent = 'Günlük 3x Hatırlatma: Aktif (10:00 · 15:00 · 20:30)';
-        if (toggleBtn) toggleBtn.textContent = 'Kapat';
+      if (Notification.permission === 'default') {
+        const izinSor = () => {
+          Notification.requestPermission().then(perm => {
+            if (perm === 'granted') duoZamanlayiciBaslat();
+          }).catch(() => {});
+        };
+        document.addEventListener('click', izinSor, { once: true });
+      } else if (Notification.permission === 'granted') {
         duoZamanlayiciBaslat();
-      } else if (pref === 'off') {
-        if (bar) bar.classList.add('hidden');
-        if (durumEl) durumEl.textContent = 'Günlük 3x Hatırlatma: Kapalı';
-        if (toggleBtn) toggleBtn.textContent = 'Aç';
-        if (duoInterval) { clearInterval(duoInterval); duoInterval = null; }
-      } else {
-        if (bar) bar.classList.remove('hidden');
-        if (durumEl) durumEl.textContent = 'Günlük 3x Hatırlatma: Henüz açılmadı';
-        if (toggleBtn) toggleBtn.textContent = 'Aç';
       }
-    }
-
-    async function duoHatirlatmaAc() {
-      if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
-        try { await Notification.requestPermission(); } catch (e) {}
-      }
-      try { localStorage.setItem(DUO_PREF_KEY, 'on'); } catch (e) {}
-      duoArayuzGuncelle();
-      sistemBildirimiGonder(
-        'HELTYA Günlük Ritim Aktif',
-        'Harika! Artık günde 3 kez (10:00 · 15:00 · 20:30) baskısız hatırlatmalarla yanındayız.'
-      );
-    }
-
-    function duoHatirlatmaKapat() {
-      try { localStorage.setItem(DUO_PREF_KEY, 'off'); } catch (e) {}
-      duoArayuzGuncelle();
-    }
-
-    function duoDurumDegistir() {
-      let pref = '';
-      try { pref = localStorage.getItem(DUO_PREF_KEY) || ''; } catch (e) {}
-      if (pref === 'on') duoHatirlatmaKapat();
-      else duoHatirlatmaAc();
-    }
-
-    function duoOrnekTest() {
-      const slot = DUO_SLOTLAR[duoTestIndex++ % DUO_SLOTLAR.length];
-      sistemBildirimiGonder(slot.baslik, slot.mesaj);
     }
 
     document.addEventListener('visibilitychange', () => {
@@ -832,7 +767,7 @@
       if (harcamaSayi > 0 && yeniNet > 200) {
         bildirimGoster(
           `${ad} (+${sayiKcal} kcal) eklendi. Günlük hedefin +${yeniNet} kcal üstündesin — aşağıdaki AI Tabak Önerisi'ne göz at.`,
-          'HELTYA Porsiyon Koçu'
+          'HELTYA Porsiyon AI'
         );
       }
     }
@@ -1312,7 +1247,6 @@
       durumEl.className = 'text-[11px] text-slate-600 text-center';
       durumEl.textContent = 'Kamera başlatılıyor… Ürünün arkasındaki barkodu okut.';
 
-      // Modal DOM'da çizildikten sonra başlat (0x0 boyut hatasını önler)
       await new Promise(r => setTimeout(r, 120));
 
       try {
@@ -1340,7 +1274,6 @@
         try {
           await barkodTarayici.start({ facingMode: 'environment' }, config, onScan, () => {});
         } catch (envErr) {
-          // Bilgisayar / tek kameralı cihazlar için fallback
           const kameralar = await Html5Qrcode.getCameras();
           if (kameralar && kameralar.length > 0) {
             await barkodTarayici.start(kameralar[0].id, config, onScan, () => {});
@@ -1555,7 +1488,7 @@
         const gorulen = new Set();
 
         for (const t of tahminler) {
-          if (t.probability < 0.30) continue; // Düşük güvenli yanlış tahminleri reddet
+          if (t.probability < 0.30) continue;
           const label = t.className.toLowerCase();
           for (const item of YEMEK_SOZLUK) {
             if (!gorulen.has(item.ad) && item.keys.some(k => label.includes(k))) {
@@ -1694,7 +1627,7 @@
       if (navigator.clipboard) navigator.clipboard.writeText(prompt).catch(() => {});
       if (platform === 'chatgpt') window.open(`https://chatgpt.com/?q=${encodeURIComponent(prompt)}`, '_blank');
       else if (platform === 'claude') window.open(`https://claude.ai/new?q=${encodeURIComponent(prompt)}`, '_blank');
-      else { bildirimGoster('Özet kopyalandı, Gemini açılıyor.', 'HELTYA AI Koç'); window.open('https://gemini.google.com/app', '_blank'); }
+      else { bildirimGoster('Özet kopyalandı, Gemini açılıyor.', 'HELTYA AI'); window.open('https://gemini.google.com/app', '_blank'); }
     }
 
     function senaryoYukle(tip) {
@@ -1819,7 +1752,7 @@
       ogunListesiniCiz();
       grafikleriBaslat();
       guncelle();
-      duoArayuzGuncelle();
+      duoArkaPlanBaslat();
     }
 
     if (document.readyState === 'loading') {
