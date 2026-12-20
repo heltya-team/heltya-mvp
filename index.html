@@ -118,7 +118,6 @@
 
     <!-- ==================== SEKME 1: ÖZET ==================== -->
     <section id="tab-ozet" class="tab-panel space-y-4">
-      <!-- KPI Kartları -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm print-card">
           <p class="text-[11px] text-slate-500">Enerji Dengesi</p>
@@ -142,7 +141,6 @@
         </div>
       </div>
 
-      <!-- Davranışsal Örüntü Uyarı Kartı -->
       <div id="uyariKart" class="rounded-2xl border border-rose-200 bg-rose-50 p-4 print-card">
         <div class="flex items-start gap-3">
           <div class="w-8 h-8 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center font-bold shrink-0">!</div>
@@ -154,7 +152,6 @@
         </div>
       </div>
 
-      <!-- İki Grafik: Anlık Enerji + 14 Günlük Zaman Serisi Trend -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 print-card">
           <div class="flex items-center justify-between mb-2">
@@ -177,7 +174,6 @@
         </div>
       </div>
 
-      <!-- Günlük Egzersiz & Baskısız Görev Kartı -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 no-print">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <div>
@@ -200,7 +196,6 @@
 
     <!-- ==================== SEKME 2: ÖĞÜN & KAYIT ==================== -->
     <section id="tab-ogun" class="tab-panel hidden grid grid-cols-1 md:grid-cols-2 gap-4 no-print">
-      <!-- Fiziksel Ölçüm & Kamera -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="font-semibold text-slate-900 text-sm">Fiziksel Ölçüm (Simülasyon)</h2>
@@ -276,7 +271,6 @@
         </div>
       </div>
 
-      <!-- Davranışsal Kayıtlar -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
         <h2 class="font-semibold text-slate-900 text-sm">Davranışsal Kayıtlar (Kullanıcı Beyanı)</h2>
         <div class="space-y-4">
@@ -363,20 +357,20 @@
         </div>
       </div>
 
-      <!-- Kendi Yapay Zekâma Gönder (API Key Gerektirmez) -->
+      <!-- Kendi Yapay Zekâma Gönder -->
       <div class="bg-slate-900 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 no-print">
         <div>
           <h4 class="text-xs font-bold">🚀 Kendi Yapay Zekânla Devam Et (API Key Gerekmez)</h4>
           <p class="text-[11px] text-slate-300 mt-0.5">Seçtiğin yapay zekâda yeni sohbet açılır; ChatGPT ve Claude'da özetin mesaj kutusuna hazır yazılır, Gemini'de panoya kopyalanır.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-          <button type="button" onclick="yapayZekadaAc('gemini')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white transition">
+          <button onclick="aiAc('gemini')" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white transition">
             Gemini'de Aç ↗
           </button>
-          <button type="button" onclick="yapayZekadaAc('chatgpt')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+          <button onclick="aiAc('chatgpt')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
             ChatGPT'de Aç ↗
           </button>
-          <button type="button" onclick="yapayZekadaAc('claude')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+          <button onclick="aiAc('claude')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
             Claude'da Aç ↗
           </button>
         </div>
@@ -466,6 +460,9 @@
         b.classList.toggle('nav-active', b.dataset.tab === tab);
         b.classList.toggle('text-slate-500', b.dataset.tab !== tab);
       });
+      if (tab === 'ozet') {
+        setTimeout(() => { healthChart.resize(); trendChart.resize(); }, 50);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -474,7 +471,7 @@
       document.getElementById(id).addEventListener('change', guncelle);
     });
 
-    // Canlı Kamera
+    // Canlı Kamera & AI Fotoğraf Kalori Analizi
     let kameraAkisi = null;
     async function kameraAc() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -514,7 +511,7 @@
       sel.innerHTML = '<option value="">API Key yok/hata — Öğünü manuel seç…</option>' +
         OGUNLER.map(o => `<option value="${o.kcal}">${o.ad} — ${o.kcal} kcal</option>`).join('');
       sel.classList.remove('hidden');
-      document.getElementById('fotoDurum').textContent = 'Fotoğraf eklendi. Otomatik analiz için AI Koç sekmesinden API Key girebilir veya listeden seçebilirsin.';
+      document.getElementById('fotoDurum').textContent = 'Fotoğraf eklendi. Otomatik AI tahmini için AI Koç sekmesinden API Key girebilir veya listeden seçebilirsin.';
     }
 
     document.getElementById('ogunSecim').addEventListener('change', (e) => {
@@ -596,10 +593,9 @@
       'Kendini suçlamadan, dengeli bir öğünle devam etmek yeterli. Yanındayız.'
     ];
     let bildirimIndex = 0;
-    function bildirimGoster() {
+    function bildirimGoster(ozelMesaj) {
       const toast = document.getElementById('bildirimToast');
-      document.getElementById('bildirimIcerik').textContent = bildirimMesajlari[bildirimIndex % bildirimMesajlari.length];
-      bildirimIndex++;
+      document.getElementById('bildirimIcerik').textContent = ozelMesaj || bildirimMesajlari[bildirimIndex++ % bildirimMesajlari.length];
       toast.classList.remove('hidden');
       clearTimeout(window._bildirimTimer);
       window._bildirimTimer = setTimeout(() => toast.classList.add('hidden'), 4500);
@@ -703,28 +699,18 @@
       ].join('\n');
     }
 
-    function yapayZekadaAc(hedef) {
+    function aiAc(platform) {
       const prompt = hazirPromptOlustur();
-      const kodlanmis = encodeURIComponent(prompt);
-
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(prompt).catch(() => {});
       }
-
-      if (hedef === 'chatgpt') {
-        window.open(`https://chatgpt.com/?q=${kodlanmis}`, '_blank', 'noopener,noreferrer');
-      } else if (hedef === 'claude') {
-        window.open(`https://claude.ai/new?q=${kodlanmis}`, '_blank', 'noopener,noreferrer');
+      if (platform === 'chatgpt') {
+        window.open(`https://chatgpt.com/?q=${encodeURIComponent(prompt)}`, '_blank', 'noopener,noreferrer');
+      } else if (platform === 'claude') {
+        window.open(`https://claude.ai/new?q=${encodeURIComponent(prompt)}`, '_blank', 'noopener,noreferrer');
       } else {
-        const toast = document.getElementById('bildirimToast');
-        document.getElementById('bildirimIcerik').textContent =
-          '✓ Özetin panoya kopyalandı! Açılan Gemini sohbet kutusuna Ctrl + V (Yapıştır) yapıp gönderebilirsin.';
-        toast.classList.remove('hidden');
-        setTimeout(() => {
-          window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
-        }, 400);
-        clearTimeout(window._bildirimTimer);
-        window._bildirimTimer = setTimeout(() => toast.classList.add('hidden'), 5000);
+        bildirimGoster('✓ Özet panoya kopyalandı! Açılan Gemini penceresinde Ctrl+V ile yapıştırabilirsin.');
+        window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
       }
     }
 
