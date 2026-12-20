@@ -1,38 +1,58 @@
-HELTYA — Kişisel Sağlık ve Yaşam Simülatörü
+# 🧬 HELTYA — Kişisel Sağlık & Yaşam Simülatörü
 
-**KodRota Hackathon · SKA 3: Sağlık ve Kaliteli Yaşam**
+> **HSD MAKÜ — KodRota Ulusal Hackathon 2026** | **Tema:** BM SKA 3 — Sağlık ve Kaliteli Yaşam  
+> **Canlı Demo (PWA):** https://heltya-team.github.io/heltya-mvp/
 
-## 1. Problem
-Mevcut beslenme ve aktivite uygulamalarının çoğu yalnızca kalori veya kilo takibine odaklanır. Oysa kilo ve BMI değerleri yetişkin referans aralığında (18.5–24.9) görünse bile; yüksek stres, düzensiz uyku ve yemekle ilişkili davranışsal örüntüler erken fark edilmediğinde ciddi sağlık risklerine dönüşebilmektedir.
+---
 
-## 2. Çözüm
-**HELTYA**, fiziksel ölçümleri (kilo, boy, BMI, yağ %, kas kütlesi — akıllı tartı simülasyonu) kullanıcının kendi beyan ettiği beslenme, enerji dengesi, stres, uyku ve davranış verileriyle birleştiren tarayıcı tabanlı bir **Kişisel Sağlık ve Yaşam Simülatörüdür**.
+## 🎯 Problem: "Normal Kilo Paradoksu"
 
-- **4 Davranışsal Örüntü Tespiti:**
-  1. Duygusal / Stres Kaynaklı Yeme (`stres >= 7/10` + `açlık olmadan yeme >= 2`)
-  2. Aşırı Kısıtlama – Aşırı Yeme – Telafi (Suçluluk) Döngüsü
-  3. Beden Algısı ve Tartı Kaygısı (normal BMI'a rağmen sık tartılma)
-  4. Gece Yeme ve Düzensiz Uyku İlişkisi (`uyku < 6 saat` + geç saatlerde öğün)
-- **Canlı Simülasyon & Gamification:** Anlık güncellenen Chart.js grafikleri, *Yaptım / Ertele / Yapmadım* görev kartları, baskısız motivasyon bildirimleri ve Nike Training Club egzersiz yönlendirmesi.
-- **Somut Çıktı:** Diyetisyen, psikolog veya Aile Hekimi / Sağlıklı Hayat Merkezi ile paylaşılabilir **"Ön Değerlendirme & Gözlem Özeti (Tanı Değildir)"** PDF/yazdırma raporu.
+Geleneksel sağlık uygulamaları yalnızca kalori ve tartı odağında çalışır. Oysa **BKİ (BMI) normal görünse bile** duygusal yeme, kısıtlama–telafi döngüsü, tartı kaygısı ve gece yeme gibi davranışsal örüntüler uzun vadeli metabolik ve psikolojik sağlığı sessizce bozar.
 
-## 3. AI Güvenlik ve Yetki Sınırları (3 Düzeyli Mimari)
-HELTYA hiçbir koşulda tıbbi teşhis koymaz, ilaç veya tedavi/diyet reçetesi yazmaz:
-- **Bağımsız:** Veri analizi, tahmini kalori/BMI hesaplama ve gözlem raporu hazırlama.
-- **Onaylı:** Kullanıcının açık onayıyla uzman desteği ve sağlık kuruluşu yönlendirmesi.
-- **Yasak:** Tıbbi teşhis koyma, ilaç önerme, tedavi veya kişiye özel tıbbi diyet reçetesi oluşturma.
+- **TÜİK Türkiye Sağlık Araştırması 2025** verilerine göre Türkiye'de 15+ yaş obezite oranı %20,2'den (2022) **%21,8'e** yükselmiştir ([TÜİK](https://veriportali.tuik.gov.tr/tr/press/53990)).
+- **Dünya Sağlık Örgütü (WHO)** verilerine göre dünyada 18+ yetişkinlerin **%45'i (2,6 milyar)** fazla kilolu, **%16'sı (940 milyon)** obezdir ([WHO](https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight)).
+- Akademik literatür, kontrolsüz yeme, duygusal yeme ve gece yeme davranışlarının BKİ ile anlamlı ilişkisini ortaya koymaktadır ([DergiPark, 2026](https://dergipark.org.tr/tr/pub/gsbdergi/article/1830932)).
 
-## 4. Teknik Mimari ve Veri Şeffaflığı
-- **Modüler Altyapı:** Tamamen ücretsiz, sunucusuz mimari (`index.html` + Tailwind CSS + Chart.js + saf JavaScript), GitHub Pages üzerinden canlı yayın.
-  - `index.html`: Kullanıcı arayüzü, canlı kamera (`getUserMedia` + galeri seçeneği), bildirim önizlemesi ve PDF yazdırma çıktısı.
-  - `calculations.js`: BMI, enerji dengesi ve risk skorunu yapay zekâdan bağımsız hesaplayan deterministik motor.
-  - `safety.js`: Tıbbi teşhis, ilaç ve reçete ifadelerini filtreleyen güvenlik katmanı.
-  - `ai-agents.js`: Sırayla çalışan 3 rollü Gemini API ajan sistemi (`dataAnalyst` → `lifestyleCoach` → `referralAgent`) ve kural tabanlı yedek (offline fallback) mod.
-  - `data.json`: 3 örnek kullanıcı profili, 4 davranış örüntüsü eşiği ve örnek öğün kalori listesi.
-- **Güvenlik & Çevrimdışı Yedek (Offline Fallback):** Canlı koda gizli API anahtarı gömülmez. API anahtarı veya internet bağlantısı olmasa dahi kural tabanlı analiz motoru kesintisiz çalışır.
-- **Veri Şeffaflığı:** Tüm tartı ve öğün kalori değerleri tahmini/simülasyon verisidir (Yetişkin referansı: BMI 18.5–24.9).
+---
 
-## 5. Ekip
-- **Sıla ÖZKUYUCU:** Arayüz & Yayın Lideri
-- **Parastoo SHABANİ:** Veri, Hesaplama & Dokümantasyon Lideri
-- **Yusuf TARIM:** AI İçeriği, Güvenlik & Test Lideri
+## 💡 Çözüm: HELTYA
+
+**HELTYA**, kullanıcıyı suçlamadan ve baskı kurmadan davranışsal sağlık risklerini görünür kılan, **API anahtarı gerektirmeyen (0 TL token maliyetli)** ve **KVKK dostu (tarayıcı içi yerel işleme)** bir **3D Bio-İkiz Sağlık Simülatörüdür**.
+
+### Öne Çıkan Özellikler
+- **🧬 İnteraktif 3D Holografik Bio-İkiz (`Three.js`):** 360° döndürülebilir vücut modeli; kalp, beyin/stres ve kalori telemetrisi; sağlıklı öğünlerde pozitif dopamin animasyonları, riskli/yüksek şekerli öğünlerde anlık görsel uyarı ve tek tıkla sağlıklı alternatif önerisi.
+- **📷 Anahtarsız Akıllı Öğün & Barkod Tarayıcı:**
+  - Donanım hızlandırmalı `BarcodeDetector` + yerel Türkiye barkod sözlüğü + **Open Food Facts** açık veri API'si.
+  - Tarayıcı içinde çalışan **Tesseract.js (OCR)** + **TensorFlow.js (`MobileNet v2`)** ile bulut API anahtarına ihtiyaç duymadan öğün ve paket analizi.
+- **🛡️ Hastalık/Hassasiyet Bazlı Limit Motoru:** Diyabet, Hipertansiyon, Çölyak, Laktoz İntoleransı, Kolesterol, Reflü ve İnsülin Direnci için şeker, sodyum ve doymuş yağ eşik takibi.
+- **📊 90 Günlük Yerel Geçmiş Kasası & Besin Tabloları:** Veriler cihazda (`localStorage`) saklanır; trend grafikleri, günlük toplam besin dağılımı ve menü denge yorumu üretilir.
+- **📱 PWA (Progressive Web App):** Mobil ve masaüstünde uygulama gibi kurulabilir, hızlı açılır.
+
+---
+
+## 🔒 Yapay Zeka Güvenlik Sınırları (3 Katmanlı Mimari)
+
+HELTYA, tıbbi etik ve güvenlik gereği deterministik hesaplamalar ile yapay zeka yorumlarını birbirinden ayırır:
+
+| Yetki Seviyesi | Kapsam |
+| :--- | :--- |
+| **🟢 Bağımsız (Otonom)** | Besin/barkod okuma, şeker oranı ve değerli öğün skoru hesaplama, 3D Bio-İkiz görselleştirme, baskısız farkındalık geri bildirimi. |
+| **🟡 Onaylı (Kullanıcı Kontrolünde)** | Öğün porsiyon onayı (`0.5x / 1x / 1.5x`), sağlıklı alternatif değişimi, kişisel limit/hassasiyet ayarları, yerel geçmiş temizleme. |
+| **🔴 Yasak (Kesin Kırmızı Çizgi)** | Tıbbi tanı koyma, ilaç/reçete önerme, acil müdahale yönlendirmesi yapma, kullanıcı verisini izinsiz üçüncü taraf sunuculara aktarma. |
+
+> **⚠️ Yasal Uyarı:** HELTYA yalnızca kişisel farkındalık ve yaşam tarzı gözlemi amaçlıdır; **tıbbi tanı, tedavi veya reçete yerine geçmez.**
+
+---
+
+## 🗂️ Proje Mimarisi
+
+```text
+heltya-mvp/
+├── index.html        # 3D Bio-İkiz arayüzü, anahtarsız AI/OCR/barkod tarayıcı ve simülatör
+├── calculations.js   # Deterministik sağlık, besin ve davranışsal eşik hesaplamaları
+├── safety.js         # AI güvenlik sınırları ve tıbbi kırmızı çizgi kontrolleri
+├── ai-agents.js      # 3 farklı AI rolü (koçluk, farkındalık, alternatif öneri) metin mantığı
+├── data.json         # Kullanıcı profilleri ve 4 davranışsal örüntü eşik veri seti
+├── manifest.json     # PWA uygulama manifesti
+├── sw.js             # Service Worker (PWA önbellekleme)
+└── README.md         # Proje dokümantasyonu
