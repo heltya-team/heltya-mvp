@@ -271,6 +271,7 @@
             + Örnek Öğün Ekle (+380 kcal)
           </button>
           <p id="fotoDurum" class="text-[10px] text-slate-500"></p>
+          <select id="ogunSecim" class="hidden w-full text-[11px] border border-slate-200 rounded-xl p-2 bg-white text-slate-700"></select>
           <img id="fotoOnizleme" class="hidden w-full h-36 object-cover rounded-xl border border-slate-200" alt="Eklenen öğün" />
         </div>
       </div>
@@ -492,37 +493,94 @@
       document.getElementById('kameraModal').classList.add('hidden');
       if (kameraAkisi) { kameraAkisi.getTracks().forEach(t => t.stop()); kameraAkisi = null; }
     }
+
+    const OGUNLER = [
+      { ad: 'Yulaflı Yoğurt Kasesi & Muz', kcal: 340 },
+      { ad: '2 Haşlanmış Yumurta, Peynir & Ekmek', kcal: 410 },
+      { ad: 'Simit + Kaşar + Çay', kcal: 520 },
+      { ad: 'Izgara Tavuk Salata', kcal: 460 },
+      { ad: 'Mercimek Çorbası + Bulgur Pilavı + Yoğurt', kcal: 550 },
+      { ad: 'Tavuk Döner Dürüm + Ayran', kcal: 690 },
+      { ad: 'Fırında Somon & Buharda Sebze', kcal: 490 },
+      { ad: 'Zeytinyağlı Taze Fasulye + Cacık + Ekmek', kcal: 380 },
+      { ad: 'Kıymalı Makarna + Salata', kcal: 640 },
+      { ad: '1 Avuç Badem + 1 Elma', kcal: 210 },
+      { ad: 'Çikolatalı Gofret & Şekerli Kahve', kcal: 430 },
+      { ad: 'Gece Sandviç / Cips', kcal: 510 }
+    ];
+
+    function ogunSecimiAc() {
+      const sel = document.getElementById('ogunSecim');
+      sel.innerHTML = '<option value="">API Key yok/hata — Öğünü manuel seç…</option>' +
+        OGUNLER.map(o => `<option value="${o.kcal}">${o.ad} — ${o.kcal} kcal</option>`).join('');
+      sel.classList.remove('hidden');
+      document.getElementById('fotoDurum').textContent = 'Fotoğraf eklendi. Otomatik analiz için AI Koç sekmesinden API Key girebilir veya listeden seçebilirsin.';
+    }
+
+    document.getElementById('ogunSecim').addEventListener('change', (e) => {
+      const kcal = Number(e.target.value);
+      if (!kcal) return;
+      const el = document.getElementById('alinan');
+      el.value = Math.min(4000, Number(el.value) + kcal);
+      document.getElementById('fotoDurum').textContent = `+${kcal} kcal eklendi (tahmini, düzenlenebilir).`;
+      e.target.classList.add('hidden');
+      guncelle();
+    });
+
+    async function fotoyuAnalizEt(dataUrl, mimeType = 'image/jpeg') {
+      const apiKey = document.getElementById('apiKeyInput').value.trim();
+      const sel = document.getElementById('ogunSecim');
+      sel.classList.add('hidden');
+
+      if (!apiKey) {
+        ogunSecimiAc();
+        return;
+      }
+
+      try {
+        document.getElementById('fotoDurum').textContent = '⏳ Fotoğraf yapay zekâ ile analiz ediliyor…';
+        const base64 = dataUrl.split(',')[1];
+        const sonuc = await kaloriTahminEt(apiKey, base64, mimeType);
+        const el = document.getElementById('alinan');
+        el.value = Math.min(4000, Number(el.value) + Number(sonuc.kcal));
+        document.getElementById('fotoDurum').textContent =
+          `✓ Tahmin: ${sonuc.ad} ≈ +${sonuc.kcal} kcal (AI tahmini, kaydırıcıdan düzenlenebilir).`;
+        guncelle();
+      } catch (err) {
+        ogunSecimiAc();
+      }
+    }
+
     function fotoCek() {
       const video = document.getElementById('kameraVideo');
       const canvas = document.getElementById('kameraCanvas');
       canvas.width = video.videoWidth || 640;
       canvas.height = video.videoHeight || 480;
       canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
       const onizleme = document.getElementById('fotoOnizleme');
-      onizleme.src = canvas.toDataURL('image/jpeg', 0.85);
+      onizleme.src = dataUrl;
       onizleme.classList.remove('hidden');
-      const el = document.getElementById('alinan');
-      el.value = Math.min(4000, Number(el.value) + 420);
-      document.getElementById('fotoDurum').textContent = '📷 Canlı kameradan fotoğraf çekildi (+420 kcal tahmini eklendi).';
       kameraKapat();
-      guncelle();
+      fotoyuAnalizEt(dataUrl, 'image/jpeg');
     }
+
     function fotoIsle(input, kaynak) {
       if (input.files && input.files.length > 0) {
         const file = input.files[0];
         const reader = new FileReader();
         reader.onload = (e) => {
+          const dataUrl = e.target.result;
           const onizleme = document.getElementById('fotoOnizleme');
-          onizleme.src = e.target.result;
+          onizleme.src = dataUrl;
           onizleme.classList.remove('hidden');
+          fotoyuAnalizEt(dataUrl, file.type || 'image/jpeg');
         };
         reader.readAsDataURL(file);
-        const el = document.getElementById('alinan');
-        el.value = Math.min(4000, Number(el.value) + 420);
-        document.getElementById('fotoDurum').textContent = `${kaynak}: "${file.name}" eklendi (+420 kcal tahmini).`;
-        guncelle();
+        input.value = '';
       }
     }
+
     document.getElementById('galeriInput').addEventListener('change', (e) => fotoIsle(e.target, '🖼️ Galeri'));
     document.getElementById('yedekKameraInput').addEventListener('change', (e) => fotoIsle(e.target, '📷 Kamera'));
     document.getElementById('ornekYemekBtn').addEventListener('click', () => {
@@ -658,7 +716,15 @@
       } else if (hedef === 'claude') {
         window.open(`https://claude.ai/new?q=${kodlanmis}`, '_blank', 'noopener,noreferrer');
       } else {
-        window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+        const toast = document.getElementById('bildirimToast');
+        document.getElementById('bildirimIcerik').textContent =
+          '✓ Özetin panoya kopyalandı! Açılan Gemini sohbet kutusuna Ctrl + V (Yapıştır) yapıp gönderebilirsin.';
+        toast.classList.remove('hidden');
+        setTimeout(() => {
+          window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+        }, 400);
+        clearTimeout(window._bildirimTimer);
+        window._bildirimTimer = setTimeout(() => toast.classList.add('hidden'), 5000);
       }
     }
 
