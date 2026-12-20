@@ -237,7 +237,7 @@
         <hr class="border-slate-100" />
 
         <div class="space-y-3">
-          <h3 class="font-semibold text-slate-900 text-xs">Enerji Dengesi & Öğün Ekle</h3>
+          <h3 class="font-semibold text-slate-900 text-xs">Enerji Dengesi & AI Öğün Okutma</h3>
           <div>
             <div class="flex justify-between text-xs mb-1">
               <label for="alinan" class="text-slate-600">Alınan Kalori</label>
@@ -265,8 +265,7 @@
           <button id="ornekYemekBtn" type="button" class="w-full text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 py-2 px-2 rounded-xl font-medium transition">
             + Örnek Öğün Ekle (+380 kcal)
           </button>
-          <p id="fotoDurum" class="text-[10px] text-slate-500"></p>
-          <select id="ogunSecim" class="hidden w-full text-[11px] border border-slate-200 rounded-xl p-2 bg-white text-slate-700"></select>
+          <p id="fotoDurum" class="text-[11px] text-slate-600 font-medium"></p>
           <img id="fotoOnizleme" class="hidden w-full h-36 object-cover rounded-xl border border-slate-200" alt="Eklenen öğün" />
         </div>
       </div>
@@ -324,7 +323,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="text-base font-bold text-slate-900">3 Rollü AI Ajan & Uzman Yönlendirme Paneli</h3>
-            <p id="aiDurum" class="text-xs text-slate-500">Kural Tabanlı (Offline) Mod · API Key girilirse canlı AI ajanları çalışır.</p>
+            <p id="aiDurum" class="text-xs text-slate-500">Kural Tabanlı (Offline) Mod · API Key girilirse canlı AI ajanları ve görsel kalori analizi çalışır.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 no-print">
             <select id="aiProviderSelect" onchange="aiAyarKaydet()"
@@ -471,7 +470,7 @@
       document.getElementById(id).addEventListener('change', guncelle);
     });
 
-    // Canlı Kamera & AI Fotoğraf Kalori Analizi
+    // Canlı Kamera & Otomatik AI Görsel Kalori Analizi
     let kameraAkisi = null;
     async function kameraAc() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -491,60 +490,127 @@
       if (kameraAkisi) { kameraAkisi.getTracks().forEach(t => t.stop()); kameraAkisi = null; }
     }
 
-    const OGUNLER = [
-      { ad: 'Yulaflı Yoğurt Kasesi & Muz', kcal: 340 },
-      { ad: '2 Haşlanmış Yumurta, Peynir & Ekmek', kcal: 410 },
-      { ad: 'Simit + Kaşar + Çay', kcal: 520 },
-      { ad: 'Izgara Tavuk Salata', kcal: 460 },
-      { ad: 'Mercimek Çorbası + Bulgur Pilavı + Yoğurt', kcal: 550 },
-      { ad: 'Tavuk Döner Dürüm + Ayran', kcal: 690 },
-      { ad: 'Fırında Somon & Buharda Sebze', kcal: 490 },
-      { ad: 'Zeytinyağlı Taze Fasulye + Cacık + Ekmek', kcal: 380 },
-      { ad: 'Kıymalı Makarna + Salata', kcal: 640 },
-      { ad: '1 Avuç Badem + 1 Elma', kcal: 210 },
-      { ad: 'Çikolatalı Gofret & Şekerli Kahve', kcal: 430 },
-      { ad: 'Gece Sandviç / Cips', kcal: 510 }
-    ];
+    async function aiGorselKaloriHesapla(provider, apiKey, dataUrl, mimeType = 'image/jpeg') {
+      const base64 = dataUrl.split(',')[1];
+      const prompt = [
+        'Bu fotoğraftaki yiyecek veya ürünü tanı.',
+        'Ürünün kısa Türkçe adını ve ortalama yaklaşık kalorisini (kcal) tahmin et.',
+        'Yanıtı SADECE şu JSON formatında ver, başka hiçbir metin ekleme:',
+        '{"ad": "Ürün/Yemek Adı", "kcal": 350}'
+      ].join('\n');
 
-    function ogunSecimiAc() {
-      const sel = document.getElementById('ogunSecim');
-      sel.innerHTML = '<option value="">API Key yok/hata — Öğünü manuel seç…</option>' +
-        OGUNLER.map(o => `<option value="${o.kcal}">${o.ad} — ${o.kcal} kcal</option>`).join('');
-      sel.classList.remove('hidden');
-      document.getElementById('fotoDurum').textContent = 'Fotoğraf eklendi. Otomatik AI tahmini için AI Koç sekmesinden API Key girebilir veya listeden seçebilirsin.';
+      let rawText = '';
+
+      if (provider === 'openai') {
+        const resp = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`
+          },
+          body: JSON.stringify({
+            model: 'gpt-4o-mini',
+            messages: [
+              {
+                role: 'user',
+                content: [
+                  { type: 'text', text: prompt },
+                  { type: 'image_url', image_url: { url: dataUrl } }
+                ]
+              }
+            ],
+            response_format: { type: 'json_object' },
+            temperature: 0.2
+          })
+        });
+        if (!resp.ok) throw new Error('OpenAI API hatası: ' + resp.status);
+        const data = await resp.json();
+        rawText = data.choices?.[0]?.message?.content || '';
+      } else if (provider === 'claude') {
+        const resp = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': apiKey,
+            'anthropic-version': '2023-06-01',
+            'anthropic-dangerous-direct-browser-access': 'true'
+          },
+          body: JSON.stringify({
+            model: 'claude-3-5-sonnet-20241022',
+            max_tokens: 200,
+            messages: [
+              {
+                role: 'user',
+                content: [
+                  {
+                    type: 'image',
+                    source: { type: 'base64', media_type: mimeType, data: base64 }
+                  },
+                  { type: 'text', text: prompt }
+                ]
+              }
+            ]
+          })
+        });
+        if (!resp.ok) throw new Error('Claude API hatası: ' + resp.status);
+        const data = await resp.json();
+        rawText = data.content?.[0]?.text || '';
+      } else {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [
+              {
+                parts: [
+                  { text: prompt },
+                  { inline_data: { mime_type: mimeType, data: base64 } }
+                ]
+              }
+            ],
+            generationConfig: {
+              temperature: 0.2,
+              response_mime_type: 'application/json'
+            }
+          })
+        });
+        if (!resp.ok) throw new Error('Gemini API hatası: ' + resp.status);
+        const data = await resp.json();
+        rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      }
+
+      const temiz = rawText.replace(/```json|```/g, '').trim();
+      const sonuc = JSON.parse(temiz);
+      return {
+        ad: sonuc.ad || 'Tespit Edilen Öğün',
+        kcal: Math.max(1, Math.min(3000, Math.round(Number(sonuc.kcal) || 0)))
+      };
     }
 
-    document.getElementById('ogunSecim').addEventListener('change', (e) => {
-      const kcal = Number(e.target.value);
-      if (!kcal) return;
-      const el = document.getElementById('alinan');
-      el.value = Math.min(4000, Number(el.value) + kcal);
-      document.getElementById('fotoDurum').textContent = `+${kcal} kcal eklendi (tahmini, düzenlenebilir).`;
-      e.target.classList.add('hidden');
-      guncelle();
-    });
-
     async function fotoyuAnalizEt(dataUrl, mimeType = 'image/jpeg') {
+      const durumEl = document.getElementById('fotoDurum');
       const apiKey = document.getElementById('apiKeyInput').value.trim();
-      const sel = document.getElementById('ogunSecim');
-      sel.classList.add('hidden');
+      const provider = document.getElementById('aiProviderSelect').value || 'gemini';
 
       if (!apiKey) {
-        ogunSecimiAc();
+        durumEl.className = 'text-[11px] text-amber-700 font-medium';
+        durumEl.textContent = 'Görselden otomatik kalori hesaplamak için AI Koç sekmesinden API Key gir.';
         return;
       }
 
       try {
-        document.getElementById('fotoDurum').textContent = '⏳ Fotoğraf yapay zekâ ile analiz ediliyor…';
-        const base64 = dataUrl.split(',')[1];
-        const sonuc = await kaloriTahminEt(apiKey, base64, mimeType);
+        durumEl.className = 'text-[11px] text-sky-700 font-medium';
+        durumEl.textContent = '⏳ Yapay zekâ görseli analiz edip kalorisini hesaplıyor…';
+        const sonuc = await aiGorselKaloriHesapla(provider, apiKey, dataUrl, mimeType);
         const el = document.getElementById('alinan');
-        el.value = Math.min(4000, Number(el.value) + Number(sonuc.kcal));
-        document.getElementById('fotoDurum').textContent =
-          `✓ Tahmin: ${sonuc.ad} ≈ +${sonuc.kcal} kcal (AI tahmini, kaydırıcıdan düzenlenebilir).`;
+        el.value = Math.min(4000, Number(el.value) + sonuc.kcal);
+        durumEl.className = 'text-[11px] text-emerald-700 font-semibold';
+        durumEl.textContent = `✓ Algılanan: ${sonuc.ad} ≈ +${sonuc.kcal} kcal (Alınan kaloriye eklendi).`;
         guncelle();
       } catch (err) {
-        ogunSecimiAc();
+        durumEl.className = 'text-[11px] text-rose-600 font-medium';
+        durumEl.textContent = 'Görsel analiz edilemedi. API Key veya internet bağlantısını kontrol edip tekrar dene.';
       }
     }
 
@@ -562,7 +628,7 @@
       fotoyuAnalizEt(dataUrl, 'image/jpeg');
     }
 
-    function fotoIsle(input, kaynak) {
+    function fotoIsle(input) {
       if (input.files && input.files.length > 0) {
         const file = input.files[0];
         const reader = new FileReader();
@@ -578,12 +644,14 @@
       }
     }
 
-    document.getElementById('galeriInput').addEventListener('change', (e) => fotoIsle(e.target, '🖼️ Galeri'));
-    document.getElementById('yedekKameraInput').addEventListener('change', (e) => fotoIsle(e.target, '📷 Kamera'));
+    document.getElementById('galeriInput').addEventListener('change', (e) => fotoIsle(e.target));
+    document.getElementById('yedekKameraInput').addEventListener('change', (e) => fotoIsle(e.target));
     document.getElementById('ornekYemekBtn').addEventListener('click', () => {
       const el = document.getElementById('alinan');
       el.value = Math.min(4000, Number(el.value) + 380);
-      document.getElementById('fotoDurum').textContent = 'Örnek öğün eklendi (+380 kcal · tahmini, düzenlenebilir).';
+      const durumEl = document.getElementById('fotoDurum');
+      durumEl.className = 'text-[11px] text-slate-600 font-medium';
+      durumEl.textContent = 'Örnek öğün eklendi (+380 kcal · tahmini, düzenlenebilir).';
       guncelle();
     });
 
