@@ -387,4 +387,726 @@
       <!-- Kendi Yapay Zekâma Gönder -->
       <div class="bg-slate-900 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 no-print">
         <div>
-          <h4 class="text-xs font-bold">🚀 Kendi Yapay Zekânla Devam Et (API Key G
+          <h4 class="text-xs font-bold">🚀 Kendi Yapay Zekânla Devam Et (API Key Gerekmez)</h4>
+          <p class="text-[11px] text-slate-300 mt-0.5">Seçtiğin yapay zekâda yeni sohbet açılır; ChatGPT ve Claude'da özetin mesaj kutusuna hazır yazılır, Gemini'de panoya kopyalanır.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+          <button onclick="aiAc('gemini')" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white transition">
+            Gemini'de Aç ↗
+          </button>
+          <button onclick="aiAc('chatgpt')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+            ChatGPT'de Aç ↗
+          </button>
+          <button onclick="aiAc('claude')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+            Claude'da Aç ↗
+          </button>
+        </div>
+      </div>
+
+      <!-- AI Güvenlik Sınırları -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 no-print">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+          <h4 class="text-xs font-bold text-emerald-900 mb-1">● Bağımsız (Onay Gerekmez)</h4>
+          <p class="text-[11px] text-emerald-800 leading-relaxed">Akıllı tartı indeksleri ve öğün verilerinden davranış örüntüsü analizi, deterministik enerji dengesi yorumu ve yargılayıcı olmayan günlük bildirimler.</p>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+          <h4 class="text-xs font-bold text-amber-900 mb-1">● Onaylı (Kullanıcı Onayı Şart)</h4>
+          <p class="text-[11px] text-amber-800 leading-relaxed">Uzmanla paylaşılacak "Ön Değerlendirme & Gözlem Özeti" PDF raporu oluşturmak ve Nike Training / MHRS / uzman yönlendirmesi yapmak.</p>
+        </div>
+        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4">
+          <h4 class="text-xs font-bold text-rose-900 mb-1">✕ Yasak (Hiçbir Koşulda)</h4>
+          <p class="text-[11px] text-rose-800 leading-relaxed">Tıbbi teşhis koymak, ilaç veya şok diyet reçetesi yazmak, veri dışında sayı uydurmak ve sağlık verisini izinsiz sunucuda saklamak.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SEKME 4: RAPOR & BİLİM ==================== -->
+    <section id="tab-rapor" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3 print-card">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Ön Değerlendirme & Gözlem Özeti (Tanı Değildir)</h3>
+            <p class="text-xs text-slate-500">Diyetisyen, psikolog veya aile hekimi (Sağlıklı Hayat Merkezi) görüşmesi için hazır çıktı.</p>
+          </div>
+          <button onclick="window.print()" class="no-print px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+            🖨️ PDF Rapor İndir
+          </button>
+        </div>
+        <div class="border-t border-slate-100 pt-3 text-xs text-slate-700 space-y-2">
+          <p><strong>Normal Kilo Paradoksu:</strong> Algılanan stres ile duygusal yeme ilişkisi BMI'dan bağımsızdır; normal kilolu bireylerde de yüksek stres ve uyku kısıtlaması duygusal yemeyi tetikler (Nguyen-Rodriguez vd., 2008; van Strien vd., 2013; St-Onge vd., 2014).</p>
+          <p><strong>Gizli Telafi ve Suçluluk Döngüsü:</strong> Normal kilolu bireyler kilolarını aşırı kısıtlama veya telafi egzersizleriyle korusalar bile yüksek suçluluk ve beden algısı kaygısı yaşarlar (Frayn vd., 2018; Dakanalis vd., 2023).</p>
+          <p><strong>Erken Müdahale Penceresi:</strong> Risk "Stres → Duygusal Yeme → Aşırı Yeme → BMI Artışı" zinciriyle ilerler (Baek, 2025). HELTYA bu zincir kronikleşmeden erken farkındalık sağlar.</p>
+        </div>
+      </div>
+
+      <div class="text-[11px] text-slate-500 bg-white border border-slate-200 rounded-xl p-3 print-card">
+        <strong>Veri Gizliliği & Sorumluluk Notu:</strong> Bu prototipte gösterilen tüm ölçümler simülasyon/tahmin amaçlıdır. Fotoğraf analizi API Key olmadan cihazınızın tarayıcısında (TensorFlow.js MobileNet), paketli ürün barkod sorgusu ise ücretsiz Open Food Facts veritabanı ile yapılır.
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobil Sabit Alt Navigasyon Çubuğu -->
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 px-2 py-2 flex items-center justify-around no-print shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+    <button onclick="sekmeDegistir('ozet')" data-tab="ozet" class="mobile-tab flex flex-col items-center gap-0.5 text-[11px] nav-active">
+      <span class="text-lg leading-none">📊</span><span>Özet</span>
+    </button>
+    <button onclick="sekmeDegistir('ogun')" data-tab="ogun" class="mobile-tab flex flex-col items-center gap-0.5 text-[11px] text-slate-500">
+      <span class="text-lg leading-none">🍽️</span><span>Öğün</span>
+    </button>
+    <button onclick="sekmeDegistir('ai')" data-tab="ai" class="mobile-tab flex flex-col items-center gap-0.5 text-[11px] text-slate-500">
+      <span class="text-lg leading-none">🤖</span><span>AI Koç</span>
+    </button>
+    <button onclick="sekmeDegistir('rapor')" data-tab="rapor" class="mobile-tab flex flex-col items-center gap-0.5 text-[11px] text-slate-500">
+      <span class="text-lg leading-none">📄</span><span>Rapor</span>
+    </button>
+  </nav>
+
+  <!-- Modüler Dosyalar -->
+  <script src="calculations.js"></script>
+  <script src="safety.js"></script>
+  <script src="ai-agents.js"></script>
+
+  <script>
+    const STORAGE_KEY = 'heltya_state_v2';
+    const AI_KEY_STORAGE = 'heltya_ai_config_v1';
+    const ids = ['kilo', 'boy', 'yag', 'kas', 'alinan', 'harcama', 'stres', 'uyku', 'acliksiz', 'sucluluk', 'tartiKaygi', 'geceYeme'];
+
+    function sekmeDegistir(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        if (b.dataset.tab === tab) {
+          b.className = 'tab-btn px-3.5 py-1.5 rounded-lg bg-white text-emerald-700 shadow-sm';
+        } else {
+          b.className = 'tab-btn px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900';
+        }
+      });
+      document.querySelectorAll('.mobile-tab').forEach(b => {
+        b.classList.toggle('nav-active', b.dataset.tab === tab);
+        b.classList.toggle('text-slate-500', b.dataset.tab !== tab);
+      });
+      if (tab === 'ozet') {
+        setTimeout(() => { healthChart.resize(); trendChart.resize(); }, 50);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    ids.forEach(id => {
+      document.getElementById(id).addEventListener('input', guncelle);
+      document.getElementById(id).addEventListener('change', guncelle);
+    });
+
+    // ==================== BARKOD OKUYUCU (OPEN FOOD FACTS) ====================
+    let barkodTarayici = null;
+    let barkodIsleniyor = false;
+
+    async function barkodAc() {
+      barkodIsleniyor = false;
+      const modal = document.getElementById('barkodModal');
+      const durumEl = document.getElementById('barkodDurum');
+      modal.classList.remove('hidden');
+      durumEl.className = 'text-[11px] text-slate-600 text-center';
+      durumEl.textContent = 'Kamera başlatılıyor… Ürünün arkasındaki barkodu okut.';
+
+      try {
+        barkodTarayici = new Html5Qrcode('barkodReader');
+        await barkodTarayici.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 240, height: 120 } },
+          async (decodedText) => {
+            if (barkodIsleniyor) return;
+            barkodIsleniyor = true;
+            await barkodSorgula(decodedText);
+          },
+          () => {}
+        );
+      } catch (err) {
+        durumEl.className = 'text-[11px] text-rose-600 text-center font-medium';
+        durumEl.textContent = 'Kamera açılamadı. Tarayıcı kamera iznini kontrol et.';
+      }
+    }
+
+    async function barkodKapat() {
+      const modal = document.getElementById('barkodModal');
+      modal.classList.add('hidden');
+      if (barkodTarayici) {
+        try {
+          await barkodTarayici.stop();
+          barkodTarayici.clear();
+        } catch (e) {}
+        barkodTarayici = null;
+      }
+    }
+
+    async function barkodSorgula(barkod) {
+      const barkodDurum = document.getElementById('barkodDurum');
+      const fotoDurum = document.getElementById('fotoDurum');
+      barkodDurum.className = 'text-[11px] text-sky-700 text-center font-medium';
+      barkodDurum.textContent = `Barkod okundu (${barkod}) · Open Food Facts sorgulanıyor…`;
+
+      try {
+        const resp = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barkod)}.json`);
+        if (!resp.ok) throw new Error('API hatası');
+        const data = await resp.json();
+
+        if (data.status !== 1 || !data.product) {
+          barkodDurum.className = 'text-[11px] text-amber-700 text-center font-medium';
+          barkodDurum.textContent = 'Ürün veritabanında bulunamadı. Foto Çek veya kaydırıcı ile ekleyebilirsin.';
+          barkodIsleniyor = false;
+          return;
+        }
+
+        const p = data.product;
+        const ad = p.product_name_tr || p.product_name || 'Paketli Ürün';
+        const marka = p.brands ? `${p.brands.split(',')[0]} ` : '';
+        const nut = p.nutriments || {};
+        const porsiyonKcal = Number(nut['energy-kcal_serving']) || 0;
+        const yuzGramKcal = Number(nut['energy-kcal_100g']) || 0;
+        const secilenKcal = Math.round(porsiyonKcal > 0 ? porsiyonKcal : yuzGramKcal);
+        const etiket = porsiyonKcal > 0 ? '1 porsiyon' : '100g';
+
+        await barkodKapat();
+
+        if (secilenKcal > 0) {
+          const el = document.getElementById('alinan');
+          el.value = Math.min(4000, Number(el.value) + secilenKcal);
+          fotoDurum.className = 'text-[11px] text-emerald-700 font-semibold';
+          fotoDurum.textContent = `✓ Barkod: ${marka}${ad} (${etiket}) = +${secilenKcal} kcal eklendi.`;
+          guncelle();
+        } else {
+          fotoDurum.className = 'text-[11px] text-amber-700 font-medium';
+          fotoDurum.textContent = `Ürün bulundu (${marka}${ad}), ancak kalori bilgisi eksik.`;
+        }
+      } catch (err) {
+        barkodDurum.className = 'text-[11px] text-rose-600 text-center font-medium';
+        barkodDurum.textContent = 'Sorgu başarısız oldu. İnternet bağlantını kontrol et.';
+        barkodIsleniyor = false;
+      }
+    }
+
+    // ==================== CANLI KAMERA (FOTOĞRAF) ====================
+    let kameraAkisi = null;
+    async function kameraAc() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        document.getElementById('yedekKameraInput').click();
+        return;
+      }
+      try {
+        kameraAkisi = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+        document.getElementById('kameraVideo').srcObject = kameraAkisi;
+        document.getElementById('kameraModal').classList.remove('hidden');
+      } catch (err) {
+        document.getElementById('yedekKameraInput').click();
+      }
+    }
+    function kameraKapat() {
+      document.getElementById('kameraModal').classList.add('hidden');
+      if (kameraAkisi) { kameraAkisi.getTracks().forEach(t => t.stop()); kameraAkisi = null; }
+    }
+
+    // ==================== İYİLEŞTİRİLMİŞ YEREL AI (MOBILENET) ====================
+    const YEMEK_SOZLUK = [
+      { keys: ['pizza'], ad: 'Pizza (1 Büyük Dilim)', kcal: 285 },
+      { keys: ['cheeseburger', 'hamburger', 'burger'], ad: 'Burger / Cheeseburger', kcal: 540 },
+      { keys: ['french fries', 'fries'], ad: 'Patates Kızartması', kcal: 365 },
+      { keys: ['hotdog', 'hot dog'], ad: 'Sosisli Sandviç', kcal: 390 },
+      { keys: ['sandwich', 'bagel', 'pretzel', 'french loaf'], ad: 'Sandviç / Simit / Ekmekli Öğün', kcal: 380 },
+      { keys: ['burrito', 'taco', 'wrap'], ad: 'Dürüm / Wrap', kcal: 520 },
+      { keys: ['spaghetti', 'carbonara', 'pasta', 'noodle'], ad: 'Makarna / Noodle', kcal: 420 },
+      { keys: ['salad', 'caesar salad', 'cucumber', 'broccoli', 'cauliflower'], ad: 'Salata / Sebze Tabağı', kcal: 210 },
+      { keys: ['soup', 'consomme'], ad: 'Çorba / Sulu Yemek', kcal: 220 },
+      { keys: ['banana'], ad: 'Muz', kcal: 105 },
+      { keys: ['apple', 'granny smith'], ad: 'Elma', kcal: 95 },
+      { keys: ['orange', 'clementine', 'mandarin', 'lemon'], ad: 'Portakal / Mandalina', kcal: 65 },
+      { keys: ['strawberry', 'raspberry'], ad: 'Çilek / Orman Meyvesi', kcal: 70 },
+      { keys: ['pineapple', 'mango', 'pomegranate', 'fig', 'watermelon'], ad: 'Meyve Porsiyonu', kcal: 90 },
+      { keys: ['ice cream', 'gelato', 'popsicle'], ad: 'Dondurma', kcal: 260 },
+      { keys: ['chocolate', 'trifle', 'cake', 'muffin', 'cupcake', 'donut', 'doughnut', 'cookie', 'biscuit', 'pastry', 'pie', 'tart'], ad: 'Tatlı / Çikolata / Pasta', kcal: 390 },
+      { keys: ['espresso', 'coffee', 'latte', 'cappuccino'], ad: 'Kahve / Sütlü İçecek', kcal: 140 },
+      { keys: ['tea', 'teapot'], ad: 'Çay (Şekersiz)', kcal: 5 },
+      { keys: ['water bottle', 'mineral water'], ad: 'Su', kcal: 0 },
+      { keys: ['egg', 'omelet', 'fried egg'], ad: 'Yumurta / Omlet', kcal: 190 },
+      { keys: ['cheese', 'yogurt'], ad: 'Peynir / Yoğurt Kasesi', kcal: 220 },
+      { keys: ['steak', 'beef', 'chicken', 'drumstick', 'kebab', 'rotisserie'], ad: 'Et / Tavuk Ana Yemek', kcal: 440 },
+      { keys: ['fish', 'salmon', 'sushi'], ad: 'Balık / Deniz Ürünü', kcal: 350 },
+      { keys: ['rice', 'pilaf', 'risotto'], ad: 'Pilav / Pirinç Tabağı', kcal: 310 },
+      { keys: ['popcorn', 'cracker'], ad: 'Atıştırmalık', kcal: 280 }
+    ];
+
+    let mobilenetModel = null;
+
+    async function yerelAiKaloriTahminEt(imgEl) {
+      if (!mobilenetModel) {
+        mobilenetModel = await mobilenet.load({ version: 2, alpha: 1.0 });
+      }
+      // Sadece en yüksek güvenli ilk 2 tahmine bak (hatalı salata/tabak eşleşmesini önler)
+      const tahminler = await mobilenetModel.classify(imgEl, 2);
+      for (const t of tahminler) {
+        if (t.probability < 0.25) continue;
+        const label = t.className.toLowerCase();
+        for (const item of YEMEK_SOZLUK) {
+          if (item.keys.some(k => label.includes(k))) {
+            return {
+              ad: item.ad,
+              kcal: item.kcal,
+              guven: Math.round(t.probability * 100)
+            };
+          }
+        }
+      }
+      return null;
+    }
+
+    async function aiGorselKaloriHesapla(provider, apiKey, dataUrl, mimeType = 'image/jpeg') {
+      const base64 = dataUrl.split(',')[1];
+      const prompt = [
+        'Bu fotoğraftaki yiyecek veya ürünü tanı.',
+        'Ürünün kısa Türkçe adını ve ortalama yaklaşık kalorisini (kcal) tahmin et.',
+        'Yanıtı SADECE şu JSON formatında ver, başka hiçbir metin ekleme:',
+        '{"ad": "Ürün/Yemek Adı", "kcal": 350}'
+      ].join('\n');
+
+      let rawText = '';
+
+      if (provider === 'openai') {
+        const resp = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+          body: JSON.stringify({
+            model: 'gpt-4o-mini',
+            messages: [{ role: 'user', content: [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: dataUrl } }] }],
+            response_format: { type: 'json_object' },
+            temperature: 0.2
+          })
+        });
+        if (!resp.ok) throw new Error('OpenAI API hatası');
+        const data = await resp.json();
+        rawText = data.choices?.[0]?.message?.content || '';
+      } else if (provider === 'claude') {
+        const resp = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': apiKey,
+            'anthropic-version': '2023-06-01',
+            'anthropic-dangerous-direct-browser-access': 'true'
+          },
+          body: JSON.stringify({
+            model: 'claude-3-5-sonnet-20241022',
+            max_tokens: 200,
+            messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: mimeType, data: base64 } }, { type: 'text', text: prompt }] }]
+          })
+        });
+        if (!resp.ok) throw new Error('Claude API hatası');
+        const data = await resp.json();
+        rawText = data.content?.[0]?.text || '';
+      } else {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mimeType, data: base64 } }] }],
+            generationConfig: { temperature: 0.2, response_mime_type: 'application/json' }
+          })
+        });
+        if (!resp.ok) throw new Error('Gemini API hatası');
+        const data = await resp.json();
+        rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      }
+
+      const temiz = rawText.replace(/```json|```/g, '').trim();
+      const sonuc = JSON.parse(temiz);
+      return {
+        ad: sonuc.ad || 'Tespit Edilen Öğün',
+        kcal: Math.max(0, Math.min(3000, Math.round(Number(sonuc.kcal) || 0)))
+      };
+    }
+
+    async function fotoyuAnalizEt(dataUrl, mimeType = 'image/jpeg') {
+      const durumEl = document.getElementById('fotoDurum');
+      const onizleme = document.getElementById('fotoOnizleme');
+      const apiKey = document.getElementById('apiKeyInput').value.trim();
+      const provider = document.getElementById('aiProviderSelect').value || 'gemini';
+
+      await new Promise((resolve) => {
+        if (onizleme.complete && onizleme.naturalWidth > 0) return resolve();
+        onizleme.onload = resolve;
+      });
+
+      // 1) Eğer API Key girildiyse bulut AI ile analiz et
+      if (apiKey) {
+        try {
+          durumEl.className = 'text-[11px] text-sky-700 font-medium';
+          durumEl.textContent = '⏳ Yapay zekâ görseli analiz ediyor…';
+          const sonuc = await aiGorselKaloriHesapla(provider, apiKey, dataUrl, mimeType);
+          const el = document.getElementById('alinan');
+          el.value = Math.min(4000, Number(el.value) + sonuc.kcal);
+          durumEl.className = 'text-[11px] text-emerald-700 font-semibold';
+          durumEl.textContent = `✓ Algılanan: ${sonuc.ad} ≈ +${sonuc.kcal} kcal (Alınan kaloriye eklendi).`;
+          guncelle();
+          return;
+        } catch (err) {
+          // API hatası olursa otomatik olarak yerel AI'ye düş
+        }
+      }
+
+      // 2) API Key yoksa: Sıkılaştırılmış Cihaz İçi MobileNet
+      try {
+        durumEl.className = 'text-[11px] text-sky-700 font-medium';
+        durumEl.textContent = mobilenetModel
+          ? '⏳ Görsel cihazında analiz ediliyor…'
+          : '⏳ Görsel tanıma yapay zekâsı yükleniyor (ilk seferde birkaç sn sürer)…';
+
+        const sonuc = await yerelAiKaloriTahminEt(onizleme);
+        if (!sonuc) {
+          durumEl.className = 'text-[11px] text-amber-700 font-medium';
+          durumEl.textContent = 'Emin olamadım. Paketli ürünse "Barkod Okut" butonunu kullan veya kaloriyi kaydırıcıdan ayarla.';
+          return;
+        }
+
+        const el = document.getElementById('alinan');
+        el.value = Math.min(4000, Number(el.value) + sonuc.kcal);
+        durumEl.className = 'text-[11px] text-emerald-700 font-semibold';
+        durumEl.textContent = `✓ Algılanan: ${sonuc.ad} ≈ +${sonuc.kcal} kcal (%${sonuc.guven} güven · düzenlenebilir).`;
+        guncelle();
+      } catch (err) {
+        durumEl.className = 'text-[11px] text-rose-600 font-medium';
+        durumEl.textContent = 'Görsel analiz edilemedi. İnternet bağlantını kontrol edip tekrar dene.';
+      }
+    }
+
+    function fotoCek() {
+      const video = document.getElementById('kameraVideo');
+      const canvas = document.getElementById('kameraCanvas');
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+      const onizleme = document.getElementById('fotoOnizleme');
+      onizleme.src = dataUrl;
+      onizleme.classList.remove('hidden');
+      kameraKapat();
+      fotoyuAnalizEt(dataUrl, 'image/jpeg');
+    }
+
+    function fotoIsle(input) {
+      if (input.files && input.files.length > 0) {
+        const file = input.files[0];
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const dataUrl = e.target.result;
+          const onizleme = document.getElementById('fotoOnizleme');
+          onizleme.src = dataUrl;
+          onizleme.classList.remove('hidden');
+          fotoyuAnalizEt(dataUrl, file.type || 'image/jpeg');
+        };
+        reader.readAsDataURL(file);
+        input.value = '';
+      }
+    }
+
+    document.getElementById('galeriInput').addEventListener('change', (e) => fotoIsle(e.target));
+    document.getElementById('yedekKameraInput').addEventListener('change', (e) => fotoIsle(e.target));
+    document.getElementById('ornekYemekBtn').addEventListener('click', () => {
+      const el = document.getElementById('alinan');
+      el.value = Math.min(4000, Number(el.value) + 380);
+      const durumEl = document.getElementById('fotoDurum');
+      durumEl.className = 'text-[11px] text-slate-600 font-medium';
+      durumEl.textContent = 'Örnek öğün eklendi (+380 kcal · tahmini, düzenlenebilir).';
+      guncelle();
+    });
+
+    const bildirimMesajlari = [
+      'Bugün 10 dakikalık kısa bir esneme iyi gelebilir. Hazır olduğunda başlayabilirsin!',
+      'Su içmek için küçük bir mola ister misin? Küçük adımlar fark yaratır.',
+      'Kendini suçlamadan, dengeli bir öğünle devam etmek yeterli. Yanındayız.'
+    ];
+    let bildirimIndex = 0;
+    function bildirimGoster(ozelMesaj) {
+      const toast = document.getElementById('bildirimToast');
+      document.getElementById('bildirimIcerik').textContent = ozelMesaj || bildirimMesajlari[bildirimIndex++ % bildirimMesajlari.length];
+      toast.classList.remove('hidden');
+      clearTimeout(window._bildirimTimer);
+      window._bildirimTimer = setTimeout(() => toast.classList.add('hidden'), 4500);
+    }
+
+    // Grafikler
+    const healthChart = new Chart(document.getElementById('healthChart').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: ['Alınan (kcal)', 'Harcama (kcal)', 'Risk (×25)'],
+        datasets: [{ data: [2450, 1950, 2050], backgroundColor: ['#10b981', '#0ea5e9', '#f43f5e'], borderRadius: 8 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    });
+
+    const trendLabels = ['G1','G2','G3','G4','G5','G6','G7','G8','G9','G10','G11','G12','G13','G14'];
+    const trendChart = new Chart(document.getElementById('trendChart').getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: trendLabels,
+        datasets: [
+          { label: 'Risk Skoru', data: [45,48,52,55,58,60,64,68,70,73,76,78,80,82], borderColor: '#f43f5e', backgroundColor: 'rgba(244,63,94,0.08)', tension: 0.35, fill: true },
+          { label: 'Stres (×10)', data: [50,55,60,55,65,65,70,75,70,75,80,80,80,80], borderColor: '#0ea5e9', borderDash: [4,4], tension: 0.35, fill: false }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
+    });
+
+    let sonVeri = {};
+
+    function girdiOku() {
+      return {
+        kilo: Number(document.getElementById('kilo').value),
+        boy: Number(document.getElementById('boy').value),
+        yag: Number(document.getElementById('yag').value),
+        kas: Number(document.getElementById('kas').value),
+        alinan: Number(document.getElementById('alinan').value),
+        harcama: Number(document.getElementById('harcama').value),
+        stres: Number(document.getElementById('stres').value),
+        uyku: Number(document.getElementById('uyku').value),
+        acliksiz: Number(document.getElementById('acliksiz').value),
+        sucluluk: document.getElementById('sucluluk').checked,
+        tartiKaygi: document.getElementById('tartiKaygi').checked,
+        geceYeme: document.getElementById('geceYeme').checked
+      };
+    }
+
+    function verileriKaydet(v) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(v)); } catch (e) {}
+    }
+
+    function verileriYukle() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const v = JSON.parse(raw);
+        ['kilo','boy','yag','kas','alinan','harcama','stres','uyku','acliksiz'].forEach(k => {
+          if (v[k] !== undefined) document.getElementById(k).value = v[k];
+        });
+        ['sucluluk','tartiKaygi','geceYeme'].forEach(k => {
+          if (v[k] !== undefined) document.getElementById(k).checked = v[k];
+        });
+      } catch (e) {}
+    }
+
+    function verileriSifirla() {
+      localStorage.removeItem(STORAGE_KEY);
+      senaryoYukle('yuksek');
+    }
+
+    function aiAyarKaydet() {
+      const config = {
+        provider: document.getElementById('aiProviderSelect').value,
+        key: document.getElementById('apiKeyInput').value.trim()
+      };
+      try { localStorage.setItem(AI_KEY_STORAGE, JSON.stringify(config)); } catch (e) {}
+    }
+
+    function aiAyarYukle() {
+      try {
+        const raw = localStorage.getItem(AI_KEY_STORAGE);
+        if (!raw) return;
+        const config = JSON.parse(raw);
+        if (config.provider) document.getElementById('aiProviderSelect').value = config.provider;
+        if (config.key) document.getElementById('apiKeyInput').value = config.key;
+      } catch (e) {}
+    }
+
+    function hazirPromptOlustur() {
+      const d = sonVeri && sonVeri.bmi ? sonVeri : hesaplaSaglikVerileri(girdiOku());
+      const oruntuMetni = d.oruntuler && d.oruntuler.length > 0 ? d.oruntuler.join(', ') : 'Belirgin risk örüntüsü yok';
+      return [
+        'Benim HELTYA sağlık ve yaşam simülatörü verilerimi yorumlar mısın? (Tıbbi tanı koymadan, baskısız ve destekleyici bir dille yanıtla.)',
+        `- Kilo / Boy: ${d.kilo} kg / ${d.boy} cm (BMI: ${d.bmi} - ${d.bmiMetin})`,
+        `- Yağ / Kas: %${d.yag} / ${d.kas} kg`,
+        `- Günlük Enerji Dengesi: Alınan ${d.alinan} kcal, Harcama ${d.harcama} kcal (Net: ${d.net > 0 ? '+' : ''}${d.net} kcal)`,
+        `- Stres: ${d.stres}/10 | Uyku: ${d.uyku} saat | Açlık olmadan yeme: ${d.acliksiz} kez/hafta`,
+        `- Risk Skoru: ${d.risk}/100 (${d.riskSeviye})`,
+        `- Gözlemlenen Örüntüler: ${oruntuMetni}`,
+        'Bu tabloya göre bana 1) kısa bir veri değerlendirmesi, 2) bugün uygulayabileceğim baskısız 1 küçük alışkanlık, 3) gerekirse hangi uzmandan destek alabileceğime dair öneri ver.'
+      ].join('\n');
+    }
+
+    function aiAc(platform) {
+      const prompt = hazirPromptOlustur();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(prompt).catch(() => {});
+      }
+      if (platform === 'chatgpt') {
+        window.open(`https://chatgpt.com/?q=${encodeURIComponent(prompt)}`, '_blank', 'noopener,noreferrer');
+      } else if (platform === 'claude') {
+        window.open(`https://claude.ai/new?q=${encodeURIComponent(prompt)}`, '_blank', 'noopener,noreferrer');
+      } else {
+        bildirimGoster('✓ Özet panoya kopyalandı! Açılan Gemini penceresinde Ctrl+V ile yapıştırabilirsin.');
+        window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    function senaryoYukle(tip) {
+      if (tip === 'yuksek') {
+        document.getElementById('kilo').value = 68; document.getElementById('boy').value = 172;
+        document.getElementById('yag').value = 21; document.getElementById('kas').value = 49;
+        document.getElementById('alinan').value = 2450; document.getElementById('harcama').value = 1950;
+        document.getElementById('stres').value = 8; document.getElementById('uyku').value = 5.5;
+        document.getElementById('acliksiz').value = 3;
+        document.getElementById('sucluluk').checked = true; document.getElementById('tartiKaygi').checked = false; document.getElementById('geceYeme').checked = true;
+      } else if (tip === 'dongu') {
+        document.getElementById('kilo').value = 62; document.getElementById('boy').value = 168;
+        document.getElementById('yag').value = 22; document.getElementById('kas').value = 44;
+        document.getElementById('alinan').value = 1250; document.getElementById('harcama').value = 1900;
+        document.getElementById('stres').value = 7; document.getElementById('uyku').value = 6.5;
+        document.getElementById('acliksiz').value = 1;
+        document.getElementById('sucluluk').checked = true; document.getElementById('tartiKaygi').checked = true; document.getElementById('geceYeme').checked = false;
+      } else {
+        document.getElementById('kilo').value = 70; document.getElementById('boy').value = 175;
+        document.getElementById('yag').value = 19; document.getElementById('kas').value = 53;
+        document.getElementById('alinan').value = 2050; document.getElementById('harcama').value = 2050;
+        document.getElementById('stres').value = 3; document.getElementById('uyku').value = 7.5;
+        document.getElementById('acliksiz').value = 0;
+        document.getElementById('sucluluk').checked = false; document.getElementById('tartiKaygi').checked = false; document.getElementById('geceYeme').checked = false;
+      }
+      guncelle();
+    }
+
+    async function guncelle() {
+      const ham = girdiOku();
+      verileriKaydet(ham);
+      const d = hesaplaSaglikVerileri(ham);
+      sonVeri = d;
+
+      document.getElementById('kiloVal').textContent = `${d.kilo} kg`;
+      document.getElementById('boyVal').textContent = `${d.boy} cm`;
+      document.getElementById('yagVal').textContent = d.yag;
+      document.getElementById('kasVal').textContent = d.kas;
+      document.getElementById('alinanVal').textContent = `${d.alinan.toLocaleString('tr-TR')} kcal`;
+      document.getElementById('harcamaVal').textContent = `${d.harcama.toLocaleString('tr-TR')} kcal`;
+      document.getElementById('stresVal').textContent = `${d.stres} / 10`;
+      document.getElementById('uykuVal').textContent = `${d.uyku} saat`;
+      document.getElementById('acliksizVal').textContent = `${d.acliksiz} kez`;
+
+      document.getElementById('bmiVal').textContent = d.bmi;
+      document.getElementById('bmiDurum').textContent = d.bmiMetin;
+      document.getElementById('kpiBmi').textContent = d.bmi;
+      document.getElementById('kpiBmiEtiket').textContent = d.bmiMetin;
+
+      const netEl = document.getElementById('netKaloriVal');
+      netEl.textContent = `${d.net > 0 ? '+' : ''}${d.net} kcal`;
+      netEl.className = `text-xl font-bold mt-1 ${Math.abs(d.net) > 450 ? 'text-rose-600' : 'text-emerald-600'}`;
+      document.getElementById('netKaloriEtiket').textContent = d.net > 0 ? 'Fazla (tahmini)' : d.net < 0 ? 'Açık (tahmini)' : 'Dengede';
+
+      document.getElementById('riskSkorVal').textContent = `${d.risk} / 100`;
+      document.getElementById('riskSeviye').textContent = d.riskSeviye;
+      document.getElementById('kpiUyku').textContent = d.uyku;
+      document.getElementById('kpiStres').textContent = d.stres;
+
+      const uyariKart = document.getElementById('uyariKart');
+      const rozetAlani = document.getElementById('oruntuRozetler');
+      rozetAlani.innerHTML = '';
+
+      if (d.oruntuler.length > 0) {
+        uyariKart.className = 'rounded-2xl border border-rose-200 bg-rose-50 p-4 print-card';
+        document.getElementById('uyariBaslik').textContent = `${d.oruntuler.length} Davranışsal Risk Örüntüsü Gözlemlendi (Tanı Değildir)`;
+        d.oruntuler.forEach(o => {
+          const span = document.createElement('span');
+          span.className = 'px-2.5 py-0.5 rounded-full bg-white text-rose-700 border border-rose-200 text-[11px] font-semibold';
+          span.textContent = o;
+          rozetAlani.appendChild(span);
+        });
+        document.getElementById('uyariMetin').textContent =
+          `Fiziksel ölçümün (${d.bmi} — ${d.bmiMetin}) tek başına yeterli değildir. Beyan ettiğin kayıtlar bu örüntülere işaret ediyor; istersen gözlem raporunu bir diyetisyen, psikolog veya aile hekimiyle paylaşabilirsin.`;
+      } else {
+        uyariKart.className = 'rounded-2xl border border-emerald-200 bg-emerald-50 p-4 print-card';
+        document.getElementById('uyariBaslik').textContent = 'Belirgin Risk Örüntüsü Gözlemlenmedi';
+        document.getElementById('uyariMetin').textContent =
+          'Stres, uyku ve beslenme beyanların dengeli görünüyor. Mevcut rutinini koruyarak düzenli takibe devam edebilirsin.';
+      }
+
+      document.getElementById('egzersizOneri').textContent =
+        d.sucluluk || d.net <= -600
+          ? '15 dk Rahatlatıcı Nefes & Esneme (Kısıtlama/telafi baskısı olmadan)'
+          : d.net > 300
+            ? '20–30 dk Hafif Tempolu Yürüyüş & Mobilite'
+            : '15 dk Günlük Esneme & Kısa Yürüyüş';
+
+      healthChart.data.datasets[0].data = [d.alinan, d.harcama, d.risk * 25];
+      healthChart.update();
+
+      const riskSeri = trendLabels.map((_, i) => Math.max(0, Math.min(100, Math.round(d.risk * (0.62 + (i / 13) * 0.38)))));
+      const stresSeri = trendLabels.map((_, i) => Math.max(10, Math.min(100, Math.round(d.stres * 10 * (0.68 + (i / 13) * 0.32)))));
+      trendChart.data.datasets[0].data = riskSeri;
+      trendChart.data.datasets[1].data = stresSeri;
+      trendChart.update();
+
+      const offlineSonuc = await tumAjanlariCalistir(d, '');
+      document.getElementById('ajan1').textContent = offlineSonuc.analist;
+      document.getElementById('ajan2').textContent = offlineSonuc.koc;
+      document.getElementById('ajan3').textContent = offlineSonuc.yonlendirme;
+    }
+
+    async function canliAnalizEt() {
+      const btn = document.getElementById('analizBtn');
+      const durumEl = document.getElementById('aiDurum');
+      const kartlar = document.getElementById('ajanKartlar');
+      const kutular = document.querySelectorAll('.ajan-kutu');
+      const apiKey = document.getElementById('apiKeyInput').value.trim();
+
+      btn.disabled = true; btn.textContent = 'Analiz ediliyor...';
+      kartlar.classList.add('opacity-50');
+      durumEl.textContent = apiKey
+        ? 'Ajan 1 (Analist) → Ajan 2 (Koç) → Ajan 3 (Yönlendirme) Gemini üzerinden çalıştırılıyor...'
+        : 'Kural Tabanlı (Offline) ajanlar çalıştırılıyor...';
+
+      const sonuc = await tumAjanlariCalistir(sonVeri, apiKey);
+      document.getElementById('ajan1').textContent = sonuc.analist;
+      document.getElementById('ajan2').textContent = sonuc.koc;
+      document.getElementById('ajan3').textContent = sonuc.yonlendirme;
+
+      if (sonuc.mod === 'gemini') {
+        durumEl.textContent = '✓ Analiz güncellendi · 3 Ayrı Canlı Gemini Ajanı Tamamlandı';
+        durumEl.className = 'text-xs text-emerald-700 font-semibold';
+      } else if (sonuc.mod === 'fallback') {
+        durumEl.textContent = 'API bağlantısı kurulamadı, güvenli Kural Tabanlı (Offline) moda geçildi.';
+        durumEl.className = 'text-xs text-amber-700 font-medium';
+      } else {
+        durumEl.textContent = '✓ Analiz güncellendi · Kural Tabanlı (Offline) Mod';
+        durumEl.className = 'text-xs text-emerald-700 font-medium';
+      }
+
+      btn.disabled = false; btn.textContent = 'Senaryoyu Analiz Et';
+      kartlar.classList.remove('opacity-50');
+      kutular.forEach(k => k.classList.add('pulse-ring'));
+      setTimeout(() => kutular.forEach(k => k.classList.remove('pulse-ring')), 1200);
+    }
+
+    function gorevDurum(tip) {
+      const box = document.getElementById('motiveMesaj');
+      box.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-700', 'bg-amber-50', 'text-amber-700', 'bg-slate-100', 'text-slate-700');
+      if (tip === 'yaptim') {
+        box.classList.add('bg-emerald-50', 'text-emerald-700');
+        box.textContent = 'Harikasın! Bugünkü küçük adımın sürdürülebilir sağlıklı yaşam serini güçlendirdi.';
+      } else if (tip === 'ertele') {
+        box.classList.add('bg-amber-50', 'text-amber-700');
+        box.textContent = 'Sorun değil, kendine zaman tanı. 2 saat sonra seni yumuşakça tekrar hatırlatacağım — bence yapabilirsin!';
+      } else {
+        box.classList.add('bg-slate-100', 'text-slate-700');
+        box.textContent = 'Hiç problem değil, her gün aynı tempoda olmak zorunda değiliz. Yarın daha hafif bir adımla devam ederiz.';
+      }
+    }
+
+    aiAyarYukle();
+    verileriYukle();
+    guncelle();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
