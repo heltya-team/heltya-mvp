@@ -331,9 +331,15 @@
             <h3 class="text-base font-bold text-slate-900">3 Rollü AI Ajan & Uzman Yönlendirme Paneli</h3>
             <p id="aiDurum" class="text-xs text-slate-500">Kural Tabanlı (Offline) Mod · API Key girilirse 3 ayrı canlı Gemini ajanı sırayla çalışır.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2 no-print">
-            <input id="apiKeyInput" type="password" placeholder="Gemini API Key (opsiyonel)"
-                   class="text-xs px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 w-48" />
+        <div class="flex flex-wrap items-center gap-2 no-print">
+            <select id="aiProviderSelect" onchange="aiAyarKaydet()"
+                    class="text-xs px-2.5 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="gemini">Google Gemini</option>
+              <option value="openai">ChatGPT (OpenAI)</option>
+              <option value="claude">Claude (Anthropic)</option>
+            </select>
+            <input id="apiKeyInput" type="password" oninput="aiAyarKaydet()" placeholder="API Key (cihazında saklanır)"
+                   class="text-xs px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 w-44" />
             <button id="analizBtn" onclick="canliAnalizEt()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
               Senaryoyu Analiz Et
             </button>
@@ -355,7 +361,27 @@
           </div>
         </div>
       </div>
-
+<!-- Kendi Yapay Zekâma Gönder (API Key Gerektirmez) -->
+      <div class="bg-slate-900 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div>
+          <h4 class="text-xs font-bold">🚀 Kendi Yapay Zekânla Devam Et (API Key Gerekmez)</h4>
+          <p class="text-[11px] text-slate-300 mt-0.5">Mevcut verilerini hazır prompt olarak kopyala, kendi sohbet geçmişine sahip AI uygulamanla yorumla.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+          <button onclick="promptKopyala()" id="kopyalaBtn" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white transition">
+            📋 Özeti Kopyala
+          </button>
+          <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer" onclick="promptKopyala()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+            Gemini'de Aç ↗
+          </a>
+          <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" onclick="promptKopyala()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+            ChatGPT'de Aç ↗
+          </a>
+          <a href="https://claude.ai/" target="_blank" rel="noopener noreferrer" onclick="promptKopyala()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+            Claude'da Aç ↗
+          </a>
+        </div>
+      </div>
       <!-- AI Güvenlik Sınırları (Yusuf'un Çıktısı) -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3 no-print">
         <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
@@ -750,3 +776,54 @@
   </script>
 </body>
 </html>
+// Kendi AI Sağlayıcısını ve API Anahtarını Cihazda Sakla (localStorage)
+    const AI_KEY_STORAGE = 'heltya_ai_config_v1';
+
+    function aiAyarKaydet() {
+      const config = {
+        provider: document.getElementById('aiProviderSelect').value,
+        key: document.getElementById('apiKeyInput').value.trim()
+      };
+      try { localStorage.setItem(AI_KEY_STORAGE, JSON.stringify(config)); } catch (e) {}
+    }
+
+    function aiAyarYukle() {
+      try {
+        const raw = localStorage.getItem(AI_KEY_STORAGE);
+        if (!raw) return;
+        const config = JSON.parse(raw);
+        if (config.provider) document.getElementById('aiProviderSelect').value = config.provider;
+        if (config.key) document.getElementById('apiKeyInput').value = config.key;
+      } catch (e) {}
+    }
+
+    // API Key Gerektirmeden Kendi AI Uygulamasına Gönderilecek Hazır Prompt
+    function promptKopyala() {
+      const d = sonVeri && sonVeri.bmi ? sonVeri : hesaplaSaglikVerileri(girdiOku());
+      const oruntuMetni = d.oruntuler && d.oruntuler.length > 0 ? d.oruntuler.join(', ') : 'Belirgin risk örüntüsü yok';
+      const hazirPrompt = [
+        'Benim HELTYA sağlık ve yaşam simülatörü verilerimi yorumlar mısın? (Tıbbi tanı koymadan, baskısız ve destekleyici bir dille yanıtla.)',
+        `- Kilo / Boy: ${d.kilo} kg / ${d.boy} cm (BMI: ${d.bmi} - ${d.bmiMetin})`,
+        `- Yağ / Kas: %${d.yag} / ${d.kas} kg`,
+        `- Günlük Enerji Dengesi: Alınan ${d.alinan} kcal, Harcama ${d.harcama} kcal (Net: ${d.net > 0 ? '+' : ''}${d.net} kcal)`,
+        `- Stres: ${d.stres}/10 | Uyku: ${d.uyku} saat | Açlık olmadan yeme: ${d.acliksiz} kez/hafta`,
+        `- Risk Skoru: ${d.risk}/100 (${d.riskSeviye})`,
+        `- Gözlemlenen Örüntüler: ${oruntuMetni}`,
+        'Bu tabloya göre bana 1) kısa bir veri değerlendirmesi, 2) bugün uygulayabileceğim baskısız 1 küçük alışkanlık, 3) gerekirse hangi uzmandan destek alabileceğime dair öneri ver.'
+      ].join('\n');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(hazirPrompt).catch(() => {});
+      }
+
+      const btn = document.getElementById('kopyalaBtn');
+      if (btn) {
+        const eski = btn.textContent;
+        btn.textContent = '✓ Kopyalandı!';
+        setTimeout(() => { btn.textContent = eski; }, 2000);
+      }
+    }
+
+    aiAyarYukle();
+verileriYukle();
+    guncelle();
