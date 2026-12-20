@@ -1,0 +1,16 @@
+HELTYA — GitHub Yükleme Talimatı (heltya-team/heltya-mvp)
+===========================================================
+
+1. Bu paketteki "index.html" dosyasını GitHub reposundaki eski "index.html" ile değiştir.
+   - Repodaki mevcut diğer dosyalar (calculations.js, safety.js, ai-agents.js, data.json, manifest.json, sw.js, README.md) AYNEN KALSIN, silinmesin!
+
+2. GitHub Web'den yüklemek için (en hızlı):
+   - https://github.com/heltya-team/heltya-mvp sayfasını aç.
+   - "Add file" -> "Upload files" butonuna bas.
+   - Bu "index.html" dosyasını sürükleyip bırak.
+   - Commit mesajı: "feat: 3D bio-human, 10s dance auto-stop, zero-key OCR+barcode scanner, 90-day vault"
+   - "Commit changes" butonuna bas.
+
+3. GitHub Pages 1-2 dakika içinde otomatik güncellenir:
+   https://heltya-team.github.io/heltya-mvp/
+   (Tarayıcıda eski sürüm görünürse Ctrl+Shift+R ile önbelleği temizleyip yenile.)
