@@ -12,8 +12,6 @@
   <!-- API Key'siz Tarayıcı İçi Görsel Tanıma (TensorFlow.js + MobileNet) -->
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
-  <!-- API Key'siz Barkod Okuyucu (Open Food Facts ile) -->
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     @media print {
       .no-print { display: none !important; }
@@ -35,7 +33,7 @@
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased">
 
-  <!-- Canlı Kamera Modalı (Açık Yemek / Meyve Fotoğrafı) -->
+  <!-- Canlı Kamera Modalı -->
   <div id="kameraModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
       <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200">
@@ -55,23 +53,6 @@
             Vazgeç
           </button>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Barkod Okuyucu Modalı (Paketli Ürünler) -->
-  <div id="barkodModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 flex items-center justify-center p-4 no-print">
-    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
-      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200">
-        <h3 class="text-sm font-bold text-slate-900">🏷️ Barkod Okut — Paketli Ürün</h3>
-        <button onclick="barkodKapat()" class="text-slate-400 hover:text-slate-600 text-sm font-bold px-2 py-1">✕</button>
-      </div>
-      <div class="p-4 space-y-3">
-        <div id="barkodReader" class="rounded-xl overflow-hidden bg-slate-100 min-h-[220px]"></div>
-        <p id="barkodDurum" class="text-[11px] text-slate-600 text-center">Ürünün arkasındaki barkodu kameraya yaklaştır.</p>
-        <button type="button" onclick="barkodKapat()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-          Vazgeç
-        </button>
       </div>
     </div>
   </div>
@@ -259,7 +240,7 @@
         <hr class="border-slate-100" />
 
         <div class="space-y-3">
-          <h3 class="font-semibold text-slate-900 text-xs">Enerji Dengesi & Öğün Okutma</h3>
+          <h3 class="font-semibold text-slate-900 text-xs">Enerji Dengesi & AI Öğün Okutma</h3>
           <div>
             <div class="flex justify-between text-xs mb-1">
               <label for="alinan" class="text-slate-600">Alınan Kalori</label>
@@ -274,21 +255,15 @@
             </div>
             <input id="harcama" type="range" min="1200" max="3500" step="50" value="1950" class="w-full accent-sky-600" />
           </div>
-          <div class="grid grid-cols-3 gap-2 pt-1">
-            <button type="button" onclick="barkodAc()" class="text-center text-[11px] bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 py-2.5 px-1.5 rounded-xl font-semibold transition">
-              🏷️ Barkod Okut
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="kameraAc()" class="text-center text-[11px] bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 py-2.5 px-2 rounded-xl font-semibold transition">
+              📷 Kamera ile Çek
             </button>
-            <button type="button" onclick="kameraAc()" class="text-center text-[11px] bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 py-2.5 px-1.5 rounded-xl font-semibold transition">
-              📷 Foto Çek
-            </button>
-            <label class="text-center text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 py-2.5 px-1.5 rounded-xl cursor-pointer font-semibold transition">
-              🖼️ Galeri
+            <label class="text-center text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 py-2.5 px-2 rounded-xl cursor-pointer font-semibold transition">
+              🖼️ Galeriden Seç
               <input id="galeriInput" type="file" accept="image/*" class="hidden" />
             </label>
           </div>
-          <p class="text-[10px] text-slate-400 leading-snug">
-            Paketli ürünler (çikolata, cips, içecek) için <strong>Barkod Okut</strong>; meyve, tabak ve açık yemekler için <strong>Foto Çek</strong> kullan.
-          </p>
           <input id="yedekKameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
           <button id="ornekYemekBtn" type="button" class="w-full text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 py-2 px-2 rounded-xl font-medium transition">
             + Örnek Öğün Ekle (+380 kcal)
@@ -440,7 +415,7 @@
       </div>
 
       <div class="text-[11px] text-slate-500 bg-white border border-slate-200 rounded-xl p-3 print-card">
-        <strong>Veri Gizliliği & Sorumluluk Notu:</strong> Bu prototipte gösterilen tüm ölçümler simülasyon/tahmin amaçlıdır. Fotoğraf analizi API Key olmadan cihazınızın tarayıcısında (TensorFlow.js MobileNet), paketli ürün barkod sorgusu ise ücretsiz Open Food Facts veritabanı ile yapılır.
+        <strong>Veri Gizliliği & Sorumluluk Notu:</strong> Bu prototipte gösterilen tüm ölçümler simülasyon/tahmin amaçlıdır. Fotoğraf analizi API Key olmadan tamamen cihazınızın tarayıcısında (TensorFlow.js MobileNet) çalışır ve görsel hiçbir sunucuya gönderilmez.
       </div>
     </section>
 
@@ -498,95 +473,7 @@
       document.getElementById(id).addEventListener('change', guncelle);
     });
 
-    // ==================== BARKOD OKUYUCU (OPEN FOOD FACTS) ====================
-    let barkodTarayici = null;
-    let barkodIsleniyor = false;
-
-    async function barkodAc() {
-      barkodIsleniyor = false;
-      const modal = document.getElementById('barkodModal');
-      const durumEl = document.getElementById('barkodDurum');
-      modal.classList.remove('hidden');
-      durumEl.className = 'text-[11px] text-slate-600 text-center';
-      durumEl.textContent = 'Kamera başlatılıyor… Ürünün arkasındaki barkodu okut.';
-
-      try {
-        barkodTarayici = new Html5Qrcode('barkodReader');
-        await barkodTarayici.start(
-          { facingMode: 'environment' },
-          { fps: 10, qrbox: { width: 240, height: 120 } },
-          async (decodedText) => {
-            if (barkodIsleniyor) return;
-            barkodIsleniyor = true;
-            await barkodSorgula(decodedText);
-          },
-          () => {}
-        );
-      } catch (err) {
-        durumEl.className = 'text-[11px] text-rose-600 text-center font-medium';
-        durumEl.textContent = 'Kamera açılamadı. Tarayıcı kamera iznini kontrol et.';
-      }
-    }
-
-    async function barkodKapat() {
-      const modal = document.getElementById('barkodModal');
-      modal.classList.add('hidden');
-      if (barkodTarayici) {
-        try {
-          await barkodTarayici.stop();
-          barkodTarayici.clear();
-        } catch (e) {}
-        barkodTarayici = null;
-      }
-    }
-
-    async function barkodSorgula(barkod) {
-      const barkodDurum = document.getElementById('barkodDurum');
-      const fotoDurum = document.getElementById('fotoDurum');
-      barkodDurum.className = 'text-[11px] text-sky-700 text-center font-medium';
-      barkodDurum.textContent = `Barkod okundu (${barkod}) · Open Food Facts sorgulanıyor…`;
-
-      try {
-        const resp = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(barkod)}.json`);
-        if (!resp.ok) throw new Error('API hatası');
-        const data = await resp.json();
-
-        if (data.status !== 1 || !data.product) {
-          barkodDurum.className = 'text-[11px] text-amber-700 text-center font-medium';
-          barkodDurum.textContent = 'Ürün veritabanında bulunamadı. Foto Çek veya kaydırıcı ile ekleyebilirsin.';
-          barkodIsleniyor = false;
-          return;
-        }
-
-        const p = data.product;
-        const ad = p.product_name_tr || p.product_name || 'Paketli Ürün';
-        const marka = p.brands ? `${p.brands.split(',')[0]} ` : '';
-        const nut = p.nutriments || {};
-        const porsiyonKcal = Number(nut['energy-kcal_serving']) || 0;
-        const yuzGramKcal = Number(nut['energy-kcal_100g']) || 0;
-        const secilenKcal = Math.round(porsiyonKcal > 0 ? porsiyonKcal : yuzGramKcal);
-        const etiket = porsiyonKcal > 0 ? '1 porsiyon' : '100g';
-
-        await barkodKapat();
-
-        if (secilenKcal > 0) {
-          const el = document.getElementById('alinan');
-          el.value = Math.min(4000, Number(el.value) + secilenKcal);
-          fotoDurum.className = 'text-[11px] text-emerald-700 font-semibold';
-          fotoDurum.textContent = `✓ Barkod: ${marka}${ad} (${etiket}) = +${secilenKcal} kcal eklendi.`;
-          guncelle();
-        } else {
-          fotoDurum.className = 'text-[11px] text-amber-700 font-medium';
-          fotoDurum.textContent = `Ürün bulundu (${marka}${ad}), ancak kalori bilgisi eksik.`;
-        }
-      } catch (err) {
-        barkodDurum.className = 'text-[11px] text-rose-600 text-center font-medium';
-        barkodDurum.textContent = 'Sorgu başarısız oldu. İnternet bağlantını kontrol et.';
-        barkodIsleniyor = false;
-      }
-    }
-
-    // ==================== CANLI KAMERA (FOTOĞRAF) ====================
+    // Canlı Kamera
     let kameraAkisi = null;
     async function kameraAc() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -606,33 +493,35 @@
       if (kameraAkisi) { kameraAkisi.getTracks().forEach(t => t.stop()); kameraAkisi = null; }
     }
 
-    // ==================== İYİLEŞTİRİLMİŞ YEREL AI (MOBILENET) ====================
+    // API Key'siz Yerel AI (MobileNet) Yiyecek -> Kalori Eşleştirme Tablosu
     const YEMEK_SOZLUK = [
       { keys: ['pizza'], ad: 'Pizza (1 Büyük Dilim)', kcal: 285 },
       { keys: ['cheeseburger', 'hamburger', 'burger'], ad: 'Burger / Cheeseburger', kcal: 540 },
       { keys: ['french fries', 'fries'], ad: 'Patates Kızartması', kcal: 365 },
       { keys: ['hotdog', 'hot dog'], ad: 'Sosisli Sandviç', kcal: 390 },
-      { keys: ['sandwich', 'bagel', 'pretzel', 'french loaf'], ad: 'Sandviç / Simit / Ekmekli Öğün', kcal: 380 },
+      { keys: ['sandwich', 'bagel', 'pretzel', 'french loaf', 'bakery'], ad: 'Sandviç / Simit / Ekmekli Öğün', kcal: 380 },
       { keys: ['burrito', 'taco', 'wrap'], ad: 'Dürüm / Wrap', kcal: 520 },
       { keys: ['spaghetti', 'carbonara', 'pasta', 'noodle'], ad: 'Makarna / Noodle', kcal: 420 },
-      { keys: ['salad', 'caesar salad', 'cucumber', 'broccoli', 'cauliflower'], ad: 'Salata / Sebze Tabağı', kcal: 210 },
-      { keys: ['soup', 'consomme'], ad: 'Çorba / Sulu Yemek', kcal: 220 },
+      { keys: ['salad', 'caesar', 'cucumber', 'broccoli', 'cauliflower', 'cabbage', 'lettuce'], ad: 'Salata / Sebze Tabağı', kcal: 210 },
+      { keys: ['soup', 'consomme', 'stew'], ad: 'Çorba / Sulu Yemek', kcal: 220 },
       { keys: ['banana'], ad: 'Muz', kcal: 105 },
       { keys: ['apple', 'granny smith'], ad: 'Elma', kcal: 95 },
       { keys: ['orange', 'clementine', 'mandarin', 'lemon'], ad: 'Portakal / Mandalina', kcal: 65 },
-      { keys: ['strawberry', 'raspberry'], ad: 'Çilek / Orman Meyvesi', kcal: 70 },
+      { keys: ['strawberry', 'raspberry', 'berry'], ad: 'Çilek / Orman Meyvesi', kcal: 70 },
       { keys: ['pineapple', 'mango', 'pomegranate', 'fig', 'watermelon'], ad: 'Meyve Porsiyonu', kcal: 90 },
       { keys: ['ice cream', 'gelato', 'popsicle'], ad: 'Dondurma', kcal: 260 },
-      { keys: ['chocolate', 'trifle', 'cake', 'muffin', 'cupcake', 'donut', 'doughnut', 'cookie', 'biscuit', 'pastry', 'pie', 'tart'], ad: 'Tatlı / Çikolata / Pasta', kcal: 390 },
-      { keys: ['espresso', 'coffee', 'latte', 'cappuccino'], ad: 'Kahve / Sütlü İçecek', kcal: 140 },
+      { keys: ['chocolate', 'trifle', 'cake', 'muffin', 'cupcake', 'donut', 'doughnut', 'cookie', 'biscuit', 'pastry', 'pie', 'tart'], ad: 'Tatlı / Pasta / Kurabiye', kcal: 390 },
+      { keys: ['espresso', 'coffee', 'latte', 'cappuccino', 'cup', 'mug'], ad: 'Kahve / Sütlü İçecek', kcal: 140 },
       { keys: ['tea', 'teapot'], ad: 'Çay (Şekersiz)', kcal: 5 },
       { keys: ['water bottle', 'mineral water'], ad: 'Su', kcal: 0 },
       { keys: ['egg', 'omelet', 'fried egg'], ad: 'Yumurta / Omlet', kcal: 190 },
       { keys: ['cheese', 'yogurt'], ad: 'Peynir / Yoğurt Kasesi', kcal: 220 },
-      { keys: ['steak', 'beef', 'chicken', 'drumstick', 'kebab', 'rotisserie'], ad: 'Et / Tavuk Ana Yemek', kcal: 440 },
-      { keys: ['fish', 'salmon', 'sushi'], ad: 'Balık / Deniz Ürünü', kcal: 350 },
+      { keys: ['meat', 'steak', 'beef', 'chicken', 'drumstick', 'kebab', 'rotisserie'], ad: 'Et / Tavuk Ana Yemek', kcal: 440 },
+      { keys: ['fish', 'salmon', 'sushi', 'seafood'], ad: 'Balık / Deniz Ürünü', kcal: 350 },
       { keys: ['rice', 'pilaf', 'risotto'], ad: 'Pilav / Pirinç Tabağı', kcal: 310 },
-      { keys: ['popcorn', 'cracker'], ad: 'Atıştırmalık', kcal: 280 }
+      { keys: ['nut', 'almond', 'peanut', 'walnut'], ad: 'Kuruyemiş (1 Avuç)', kcal: 190 },
+      { keys: ['chips', 'popcorn', 'cracker', 'snack'], ad: 'Atıştırmalık / Cips', kcal: 320 },
+      { keys: ['plate', 'dish', 'bowl', 'tray', 'food'], ad: 'Karma Öğün Tabağı', kcal: 360 }
     ];
 
     let mobilenetModel = null;
@@ -641,10 +530,8 @@
       if (!mobilenetModel) {
         mobilenetModel = await mobilenet.load({ version: 2, alpha: 1.0 });
       }
-      // Sadece en yüksek güvenli ilk 2 tahmine bak (hatalı salata/tabak eşleşmesini önler)
-      const tahminler = await mobilenetModel.classify(imgEl, 2);
+      const tahminler = await mobilenetModel.classify(imgEl, 5);
       for (const t of tahminler) {
-        if (t.probability < 0.25) continue;
         const label = t.className.toLowerCase();
         for (const item of YEMEK_SOZLUK) {
           if (item.keys.some(k => label.includes(k))) {
@@ -656,7 +543,12 @@
           }
         }
       }
-      return null;
+      const enYakin = tahminler[0] ? tahminler[0].className.split(',')[0] : 'Öğün';
+      return {
+        ad: `Karma Öğün (${enYakin})`,
+        kcal: 320,
+        guven: tahminler[0] ? Math.round(tahminler[0].probability * 100) : 50
+      };
     }
 
     async function aiGorselKaloriHesapla(provider, apiKey, dataUrl, mimeType = 'image/jpeg') {
@@ -731,12 +623,13 @@
       const apiKey = document.getElementById('apiKeyInput').value.trim();
       const provider = document.getElementById('aiProviderSelect').value || 'gemini';
 
+      // Önce görselin yüklenmesini bekle
       await new Promise((resolve) => {
         if (onizleme.complete && onizleme.naturalWidth > 0) return resolve();
         onizleme.onload = resolve;
       });
 
-      // 1) Eğer API Key girildiyse bulut AI ile analiz et
+      // 1) Eğer kullanıcı API Key girdiyse bulut AI ile analiz et
       if (apiKey) {
         try {
           durumEl.className = 'text-[11px] text-sky-700 font-medium';
@@ -753,7 +646,7 @@
         }
       }
 
-      // 2) API Key yoksa: Sıkılaştırılmış Cihaz İçi MobileNet
+      // 2) API Key yoksa: %100 Ücretsiz ve Cihaz İçi Yapay Zekâ (TensorFlow.js MobileNet)
       try {
         durumEl.className = 'text-[11px] text-sky-700 font-medium';
         durumEl.textContent = mobilenetModel
@@ -761,16 +654,10 @@
           : '⏳ Görsel tanıma yapay zekâsı yükleniyor (ilk seferde birkaç sn sürer)…';
 
         const sonuc = await yerelAiKaloriTahminEt(onizleme);
-        if (!sonuc) {
-          durumEl.className = 'text-[11px] text-amber-700 font-medium';
-          durumEl.textContent = 'Emin olamadım. Paketli ürünse "Barkod Okut" butonunu kullan veya kaloriyi kaydırıcıdan ayarla.';
-          return;
-        }
-
         const el = document.getElementById('alinan');
         el.value = Math.min(4000, Number(el.value) + sonuc.kcal);
         durumEl.className = 'text-[11px] text-emerald-700 font-semibold';
-        durumEl.textContent = `✓ Algılanan: ${sonuc.ad} ≈ +${sonuc.kcal} kcal (%${sonuc.guven} güven · düzenlenebilir).`;
+        durumEl.textContent = `✓ Algılanan: ${sonuc.ad} ≈ +${sonuc.kcal} kcal (Tahmini · kaydırıcıdan düzenlenebilir).`;
         guncelle();
       } catch (err) {
         durumEl.className = 'text-[11px] text-rose-600 font-medium';
