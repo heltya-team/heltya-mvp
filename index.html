@@ -329,9 +329,9 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="text-base font-bold text-slate-900">3 Rollü AI Ajan & Uzman Yönlendirme Paneli</h3>
-            <p id="aiDurum" class="text-xs text-slate-500">Kural Tabanlı (Offline) Mod · API Key girilirse 3 ayrı canlı Gemini ajanı sırayla çalışır.</p>
+            <p id="aiDurum" class="text-xs text-slate-500">Kural Tabanlı (Offline) Mod · API Key girilirse canlı AI ajanları çalışır.</p>
           </div>
-        <div class="flex flex-wrap items-center gap-2 no-print">
+          <div class="flex flex-wrap items-center gap-2 no-print">
             <select id="aiProviderSelect" onchange="aiAyarKaydet()"
                     class="text-xs px-2.5 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
               <option value="gemini">Google Gemini</option>
@@ -361,7 +361,8 @@
           </div>
         </div>
       </div>
-<!-- Kendi Yapay Zekâma Gönder (API Key Gerektirmez) -->
+
+      <!-- Kendi Yapay Zekâma Gönder (API Key Gerektirmez) -->
       <div class="bg-slate-900 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 no-print">
         <div>
           <h4 class="text-xs font-bold">🚀 Kendi Yapay Zekânla Devam Et (API Key Gerekmez)</h4>
@@ -382,7 +383,8 @@
           </a>
         </div>
       </div>
-      <!-- AI Güvenlik Sınırları (Yusuf'un Çıktısı) -->
+
+      <!-- AI Güvenlik Sınırları -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3 no-print">
         <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
           <h4 class="text-xs font-bold text-emerald-900 mb-1">● Bağımsız (Onay Gerekmez)</h4>
@@ -419,7 +421,7 @@
       </div>
 
       <div class="text-[11px] text-slate-500 bg-white border border-slate-200 rounded-xl p-3 print-card">
-        <strong>Veri Gizliliği & Sorumluluk Notu:</strong> Bu prototipte gösterilen tüm ölçümler simülasyon/tahmin amaçlıdır. Girilen Gemini API anahtarı hiçbir sunucuya veya GitHub deposuna kaydedilmez; yalnızca tarayıcınızda çalışır. Tüm AI çıktıları <code>safety.js</code> güvenlik filtresinden geçirilir.
+        <strong>Veri Gizliliği & Sorumluluk Notu:</strong> Bu prototipte gösterilen tüm ölçümler simülasyon/tahmin amaçlıdır. Girilen API anahtarı hiçbir sunucuya veya GitHub deposuna kaydedilmez; yalnızca tarayıcınızda çalışır. Tüm AI çıktıları <code>safety.js</code> güvenlik filtresinden geçirilir.
       </div>
     </section>
 
@@ -448,6 +450,7 @@
 
   <script>
     const STORAGE_KEY = 'heltya_state_v2';
+    const AI_KEY_STORAGE = 'heltya_ai_config_v1';
     const ids = ['kilo', 'boy', 'yag', 'kas', 'alinan', 'harcama', 'stres', 'uyku', 'acliksiz', 'sucluluk', 'tartiKaygi', 'geceYeme'];
 
     function sekmeDegistir(tab) {
@@ -612,6 +615,50 @@
       senaryoYukle('yuksek');
     }
 
+    function aiAyarKaydet() {
+      const config = {
+        provider: document.getElementById('aiProviderSelect').value,
+        key: document.getElementById('apiKeyInput').value.trim()
+      };
+      try { localStorage.setItem(AI_KEY_STORAGE, JSON.stringify(config)); } catch (e) {}
+    }
+
+    function aiAyarYukle() {
+      try {
+        const raw = localStorage.getItem(AI_KEY_STORAGE);
+        if (!raw) return;
+        const config = JSON.parse(raw);
+        if (config.provider) document.getElementById('aiProviderSelect').value = config.provider;
+        if (config.key) document.getElementById('apiKeyInput').value = config.key;
+      } catch (e) {}
+    }
+
+    function promptKopyala() {
+      const d = sonVeri && sonVeri.bmi ? sonVeri : hesaplaSaglikVerileri(girdiOku());
+      const oruntuMetni = d.oruntuler && d.oruntuler.length > 0 ? d.oruntuler.join(', ') : 'Belirgin risk örüntüsü yok';
+      const hazirPrompt = [
+        'Benim HELTYA sağlık ve yaşam simülatörü verilerimi yorumlar mısın? (Tıbbi tanı koymadan, baskısız ve destekleyici bir dille yanıtla.)',
+        `- Kilo / Boy: ${d.kilo} kg / ${d.boy} cm (BMI: ${d.bmi} - ${d.bmiMetin})`,
+        `- Yağ / Kas: %${d.yag} / ${d.kas} kg`,
+        `- Günlük Enerji Dengesi: Alınan ${d.alinan} kcal, Harcama ${d.harcama} kcal (Net: ${d.net > 0 ? '+' : ''}${d.net} kcal)`,
+        `- Stres: ${d.stres}/10 | Uyku: ${d.uyku} saat | Açlık olmadan yeme: ${d.acliksiz} kez/hafta`,
+        `- Risk Skoru: ${d.risk}/100 (${d.riskSeviye})`,
+        `- Gözlemlenen Örüntüler: ${oruntuMetni}`,
+        'Bu tabloya göre bana 1) kısa bir veri değerlendirmesi, 2) bugün uygulayabileceğim baskısız 1 küçük alışkanlık, 3) gerekirse hangi uzmandan destek alabileceğime dair öneri ver.'
+      ].join('\n');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(hazirPrompt).catch(() => {});
+      }
+
+      const btn = document.getElementById('kopyalaBtn');
+      if (btn) {
+        const eski = btn.textContent;
+        btn.textContent = '✓ Kopyalandı!';
+        setTimeout(() => { btn.textContent = eski; }, 2000);
+      }
+    }
+
     function senaryoYukle(tip) {
       if (tip === 'yuksek') {
         document.getElementById('kilo').value = 68; document.getElementById('boy').value = 172;
@@ -701,7 +748,6 @@
       healthChart.data.datasets[0].data = [d.alinan, d.harcama, d.risk * 25];
       healthChart.update();
 
-      // 14 günlük zaman serisi verisini mevcut skora göre dinamik üret
       const riskSeri = trendLabels.map((_, i) => Math.max(0, Math.min(100, Math.round(d.risk * (0.62 + (i / 13) * 0.38)))));
       const stresSeri = trendLabels.map((_, i) => Math.max(10, Math.min(100, Math.round(d.stres * 10 * (0.68 + (i / 13) * 0.32)))));
       trendChart.data.datasets[0].data = riskSeri;
@@ -764,6 +810,7 @@
       }
     }
 
+    aiAyarYukle();
     verileriYukle();
     guncelle();
   </script>
@@ -776,54 +823,3 @@
   </script>
 </body>
 </html>
-// Kendi AI Sağlayıcısını ve API Anahtarını Cihazda Sakla (localStorage)
-    const AI_KEY_STORAGE = 'heltya_ai_config_v1';
-
-    function aiAyarKaydet() {
-      const config = {
-        provider: document.getElementById('aiProviderSelect').value,
-        key: document.getElementById('apiKeyInput').value.trim()
-      };
-      try { localStorage.setItem(AI_KEY_STORAGE, JSON.stringify(config)); } catch (e) {}
-    }
-
-    function aiAyarYukle() {
-      try {
-        const raw = localStorage.getItem(AI_KEY_STORAGE);
-        if (!raw) return;
-        const config = JSON.parse(raw);
-        if (config.provider) document.getElementById('aiProviderSelect').value = config.provider;
-        if (config.key) document.getElementById('apiKeyInput').value = config.key;
-      } catch (e) {}
-    }
-
-    // API Key Gerektirmeden Kendi AI Uygulamasına Gönderilecek Hazır Prompt
-    function promptKopyala() {
-      const d = sonVeri && sonVeri.bmi ? sonVeri : hesaplaSaglikVerileri(girdiOku());
-      const oruntuMetni = d.oruntuler && d.oruntuler.length > 0 ? d.oruntuler.join(', ') : 'Belirgin risk örüntüsü yok';
-      const hazirPrompt = [
-        'Benim HELTYA sağlık ve yaşam simülatörü verilerimi yorumlar mısın? (Tıbbi tanı koymadan, baskısız ve destekleyici bir dille yanıtla.)',
-        `- Kilo / Boy: ${d.kilo} kg / ${d.boy} cm (BMI: ${d.bmi} - ${d.bmiMetin})`,
-        `- Yağ / Kas: %${d.yag} / ${d.kas} kg`,
-        `- Günlük Enerji Dengesi: Alınan ${d.alinan} kcal, Harcama ${d.harcama} kcal (Net: ${d.net > 0 ? '+' : ''}${d.net} kcal)`,
-        `- Stres: ${d.stres}/10 | Uyku: ${d.uyku} saat | Açlık olmadan yeme: ${d.acliksiz} kez/hafta`,
-        `- Risk Skoru: ${d.risk}/100 (${d.riskSeviye})`,
-        `- Gözlemlenen Örüntüler: ${oruntuMetni}`,
-        'Bu tabloya göre bana 1) kısa bir veri değerlendirmesi, 2) bugün uygulayabileceğim baskısız 1 küçük alışkanlık, 3) gerekirse hangi uzmandan destek alabileceğime dair öneri ver.'
-      ].join('\n');
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(hazirPrompt).catch(() => {});
-      }
-
-      const btn = document.getElementById('kopyalaBtn');
-      if (btn) {
-        const eski = btn.textContent;
-        btn.textContent = '✓ Kopyalandı!';
-        setTimeout(() => { btn.textContent = eski; }, 2000);
-      }
-    }
-
-    aiAyarYukle();
-verileriYukle();
-    guncelle();
